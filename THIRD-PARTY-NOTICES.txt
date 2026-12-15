@@ -1,0 +1,9 @@
+AC Buying Advisor includes these open-source parts, each under its own licence:
+
+- tesseract.js 5.1.1 and tesseract.js-core (tesseract.min.js, worker.min.js,
+  tesseract-core-*.wasm.js) - Apache License 2.0 - https://github.com/naptha/tesseract.js
+- Tesseract English trained data (eng.traineddata.gz, tessdata_best_int) -
+  Apache License 2.0 - https://github.com/tesseract-ocr/tessdata
+- jsQR (jsqr.js) - Apache License 2.0 - https://github.com/cozmo/jsQR
+
+The rest of the app is (c) 2026 Anthony Raj K. All rights reserved. See LICENSE.

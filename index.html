@@ -6,7 +6,7 @@
 <title>AC Buying Advisor</title>
 <meta name="claude:search" content="A phone-first AC buying advisor for first-time buyers in India. Answer room questions to get the right tonnage, the star rating that pays back and the yearly running cost, compare up to three models from their BEE label or datasheet with a source for every number, and check any ISEER against the 2025, 2026 and 2028 BEE star tables. English and Tamil.">
 <meta name="theme-color" content="#0b3a4a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -106,6 +106,12 @@ summary{cursor:pointer;font-weight:700;color:var(--deep)}
 .sum{background:#f6fbfc;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;font-size:.92rem}
 .foot{text-align:center;font-size:.75rem;color:var(--muted);margin-top:18px}
 /* size chart + star scale */
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tools .btn{flex:1 1 auto}
+.tools input[type=file]{display:none}
+.scanmsg{font-size:.82rem;margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:#f6fbfc;border:1px solid var(--line)}
+.scanmsg:empty{display:none}
+.model input.auto,.model select.auto{background:#fff7e0;border-color:#f0b860}
 .viz{margin-top:14px}
 .viz .vrow{margin:14px 0}
 .viz .vlab{font-size:.8rem;font-weight:600;color:#2b4651;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
@@ -244,7 +250,7 @@ summary{cursor:pointer;font-weight:700;color:var(--deep)}
   <h2 data-t="aboutTitle">About this advisor</h2>
   <div id="aboutBody"></div>
 </section>
-<p class="foot"><span data-t="appName">AC Buying Advisor</span> 1.1 · <span data-t="footPriv">Works offline. Nothing you type leaves your phone.</span></p>
+<p class="foot"><span data-t="appName">AC Buying Advisor</span> 1.3 · <span data-t="footPriv">Works offline. Nothing you type leaves your phone.</span></p>
 </main>
 
 <script>
@@ -304,7 +310,7 @@ var T = {
   advPayGood:" That is a good deal.", advPayBad:" That is slow; a 3★ or 4★ is better value.",
   saveLine:"Choosing 5★ over 3★ saves about ₹{s} a year at your use.",
   estNote:"Estimates. Real bills depend on the set temperature (24–26°C saves the most), insulation and slab rates. Sizing uses a common Indian rule of thumb, not a BEE figure.",
-  btnShare:"Share on WhatsApp", btnToCompare:"Compare real models", btnPrint:"Save as PDF", btnCopy:"Copy result", copied:"Copied", btnInstall:"Install", vSizeTitle:"Which ton for which room", vYou:"Your room (your answers)", vShade:"Shaded, middle floor, 2 people", vHot:"Top floor, afternoon sun, 2 people", vSurvey:"survey", vSqft:"sq ft", vSizeCap:"The red line is your room ({a} sq ft). Each band shows the room sizes one AC size covers.", vStarTitle:"How the same ISEER is rated in each BEE table", vStarCap:"The red line is ISEER {i}. The bands moved right in 2026, so the same AC earns fewer stars.", vBelow:"<1★", btnUpdate:"Check for update", upLatest:"You have the latest version.", upNew:"Successfully new version updated", upOffline:"Could not check now. Try again when online.",
+  btnShare:"Share on WhatsApp", btnToCompare:"Compare real models", btnPrint:"Save as PDF", btnCopy:"Copy result", copied:"Copied", btnInstall:"Install", tUpload:"Upload label image", mBrand:"Brand", mModel:"Model number", brandPick:"Choose brand", brandOther:"Other", tPhoto:"Photo of label", tQR:"Scan QR", tBEE:"Check on BEE app", tWeb:"Search brand site", readWait:"Reading the label… {p}%", readFirst:"First time: downloading the label reader (about 7 MB). Later it works offline.", readDone:"Filled from the label photo: {f}. Check the yellow boxes against the label.", readNone:"Could not read the numbers. Take the photo straight on, in good light, filling the screen with the label, or type them in.", qrNone:"No QR code found in the photo. Hold the phone closer and try again.", qrFilled:"Filled from the QR code: {f}. Check the yellow boxes.", qrLink:"This QR code opens a page on {d}.", qrOpen:"Open the official page", qrOpenOther:"Open the page", qrNotBee:"This link is not a BEE or government site, so check it before trusting it.", qrText:"The code contains:", qrTip:"Copy the figures from that page, or take a photo of the label.", needModel:"Type the brand and model number first.", vSizeTitle:"Which ton for which room", vYou:"Your room (your answers)", vShade:"Shaded, middle floor, 2 people", vHot:"Top floor, afternoon sun, 2 people", vSurvey:"survey", vSqft:"sq ft", vSizeCap:"The red line is your room ({a} sq ft). Each band shows the room sizes one AC size covers.", vStarTitle:"How the same ISEER is rated in each BEE table", vStarCap:"The red line is ISEER {i}. The bands moved right in 2026, so the same AC earns fewer stars.", vBelow:"<1★", btnUpdate:"Check for update", upLatest:"You have the latest version.", upNew:"Successfully new version updated", upOffline:"Could not check now. Try again when online.",
   cmpTitle:"Compare up to 3 models",
   cmpLead:"Type the numbers from each model's BEE label or public datasheet, or paste the datasheet text and tap Fill. Every number shows where it came from.",
   btnDemo:"Try with sample models", btnClear:"Clear all", btnCompare:"Compare",
@@ -364,7 +370,7 @@ var T = {
   advPayGood:" இது லாபமான தேர்வு.", advPayBad:" இது மெதுவானது; 3★ அல்லது 4★ சிறந்த மதிப்பு.",
   saveLine:"3★ க்குப் பதில் 5★ எடுத்தால் உங்கள் பயன்பாட்டில் ஆண்டுக்கு சுமார் ₹{s} சேமிப்பு.",
   estNote:"இவை மதிப்பீடுகள். உண்மையான கட்டணம் வெப்பநிலை அமைப்பு (24–26°C அதிகம் சேமிக்கும்), காப்பு, ஸ்லாப் கட்டணம் ஆகியவற்றைப் பொறுத்தது. டன் அளவு பொதுவான இந்திய நடைமுறை விதி; BEE எண் அல்ல.",
-  btnShare:"வாட்ஸ்அப்பில் பகிர்", btnToCompare:"உண்மையான மாடல்களை ஒப்பிடு", btnPrint:"PDF ஆக சேமி", btnCopy:"முடிவை நகலெடு", copied:"நகலெடுக்கப்பட்டது", btnInstall:"நிறுவு", vSizeTitle:"எந்த அறைக்கு எத்தனை டன்", vYou:"உங்கள் அறை (உங்கள் பதில்கள்)", vShade:"நிழல், நடு தளம், 2 பேர்", vHot:"மேல் தளம், மதிய வெயில், 2 பேர்", vSurvey:"ஆய்வு தேவை", vSqft:"ச.அடி", vSizeCap:"சிவப்புக் கோடு உங்கள் அறை ({a} ச.அடி). ஒவ்வொரு பட்டையும் ஒரு ஏசி அளவு எந்த அறை அளவுகளுக்குப் பொருந்தும் என்பதைக் காட்டுகிறது.", vStarTitle:"ஒரே ISEER ஒவ்வொரு BEE அட்டவணையிலும் பெறும் ஸ்டார்", vStarCap:"சிவப்புக் கோடு ISEER {i}. 2026 இல் பட்டைகள் வலப்புறம் நகர்ந்தன; அதனால் அதே ஏசிக்கு குறைவான ஸ்டார்.", vBelow:"<1★", btnUpdate:"புதுப்பிப்பைச் சரிபார்", upLatest:"உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.", upNew:"புதிய பதிப்பு வெற்றிகரமாக புதுப்பிக்கப்பட்டது", upOffline:"இப்போது சரிபார்க்க முடியவில்லை. இணையம் இருக்கும்போது முயற்சிக்கவும்.",
+  btnShare:"வாட்ஸ்அப்பில் பகிர்", btnToCompare:"உண்மையான மாடல்களை ஒப்பிடு", btnPrint:"PDF ஆக சேமி", btnCopy:"முடிவை நகலெடு", copied:"நகலெடுக்கப்பட்டது", btnInstall:"நிறுவு", tUpload:"லேபிள் படத்தைப் பதிவேற்று", mBrand:"பிராண்ட்", mModel:"மாடல் எண்", brandPick:"பிராண்டைத் தேர்வு செய்யவும்", brandOther:"மற்றவை", tPhoto:"லேபிள் புகைப்படம்", tQR:"QR ஸ்கேன்", tBEE:"BEE செயலியில் சரிபார்", tWeb:"பிராண்ட் தளத்தில் தேடு", readWait:"லேபிளைப் படிக்கிறது… {p}%", readFirst:"முதல் முறை: லேபிள் படிப்பான் பதிவிறக்கம் (சுமார் 7 MB). பின்னர் இணையம் இல்லாமலும் வேலை செய்யும்.", readDone:"லேபிள் புகைப்படத்திலிருந்து நிரப்பப்பட்டது: {f}. மஞ்சள் பெட்டிகளை லேபிளுடன் சரிபார்க்கவும்.", readNone:"எண்களைப் படிக்க முடியவில்லை. நல்ல வெளிச்சத்தில், லேபிள் திரையை நிரப்பும்படி நேராகப் புகைப்படம் எடுக்கவும், அல்லது தட்டச்சு செய்யவும்.", qrNone:"புகைப்படத்தில் QR குறியீடு இல்லை. போனை அருகில் வைத்து மீண்டும் முயற்சிக்கவும்.", qrFilled:"QR குறியீட்டிலிருந்து நிரப்பப்பட்டது: {f}. மஞ்சள் பெட்டிகளைச் சரிபார்க்கவும்.", qrLink:"இந்த QR குறியீடு {d} தளத்தில் ஒரு பக்கத்தைத் திறக்கும்.", qrOpen:"அதிகாரப்பூர்வ பக்கத்தைத் திற", qrOpenOther:"பக்கத்தைத் திற", qrNotBee:"இது BEE அல்லது அரசு தளம் அல்ல; நம்புவதற்கு முன் சரிபார்க்கவும்.", qrText:"குறியீட்டில் உள்ளது:", qrTip:"அந்தப் பக்கத்திலிருந்து எண்களை நகலெடுக்கவும், அல்லது லேபிளைப் புகைப்படம் எடுக்கவும்.", needModel:"முதலில் பிராண்ட் மற்றும் மாடல் எண்ணை உள்ளிடவும்.", vSizeTitle:"எந்த அறைக்கு எத்தனை டன்", vYou:"உங்கள் அறை (உங்கள் பதில்கள்)", vShade:"நிழல், நடு தளம், 2 பேர்", vHot:"மேல் தளம், மதிய வெயில், 2 பேர்", vSurvey:"ஆய்வு தேவை", vSqft:"ச.அடி", vSizeCap:"சிவப்புக் கோடு உங்கள் அறை ({a} ச.அடி). ஒவ்வொரு பட்டையும் ஒரு ஏசி அளவு எந்த அறை அளவுகளுக்குப் பொருந்தும் என்பதைக் காட்டுகிறது.", vStarTitle:"ஒரே ISEER ஒவ்வொரு BEE அட்டவணையிலும் பெறும் ஸ்டார்", vStarCap:"சிவப்புக் கோடு ISEER {i}. 2026 இல் பட்டைகள் வலப்புறம் நகர்ந்தன; அதனால் அதே ஏசிக்கு குறைவான ஸ்டார்.", vBelow:"<1★", btnUpdate:"புதுப்பிப்பைச் சரிபார்", upLatest:"உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.", upNew:"புதிய பதிப்பு வெற்றிகரமாக புதுப்பிக்கப்பட்டது", upOffline:"இப்போது சரிபார்க்க முடியவில்லை. இணையம் இருக்கும்போது முயற்சிக்கவும்.",
   cmpTitle:"3 மாடல்கள் வரை ஒப்பிடுங்கள்",
   cmpLead:"ஒவ்வொரு மாடலின் BEE லேபிள் அல்லது டேட்டாஷீட்டில் உள்ள எண்களை உள்ளிடுங்கள், அல்லது டேட்டாஷீட் உரையை ஒட்டி 'நிரப்பு' அழுத்துங்கள். ஒவ்வொரு எண்ணும் எங்கிருந்து வந்தது என்பதைக் காட்டும்.",
   btnDemo:"மாதிரி மாடல்களுடன் முயற்சி", btnClear:"அனைத்தையும் அழி", btnCompare:"ஒப்பிடு",
@@ -395,7 +401,7 @@ var T = {
  }
 };
 var lang = "en", applying = false;
-var APP_VERSION = "1.1";
+var APP_VERSION = "1.3";
 function t(k, v){ var s = (T[lang][k] != null ? T[lang][k] : T.en[k]) || k; if(v){ for(var x in v){ s = s.split("{"+x+"}").join(v[x]); } } return s; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function inr(n){ return Math.round(n).toLocaleString("en-IN"); }
@@ -576,7 +582,8 @@ function starScale(ise, type){
 }
 /* ---------- Comparer ---------- */
 var FIELDS = [
-  {k:"name", type:"text", lab:"mName"},
+  {k:"brand", type:"brand", lab:"mBrand"},
+  {k:"name", type:"text", lab:"mModel"},
   {k:"type", type:"select", lab:"mType"},
   {k:"cap", type:"number", lab:"mCap", step:"1"},
   {k:"iseer", type:"number", lab:"mIseer", step:"0.01"},
@@ -590,51 +597,154 @@ var FIELDS = [
 ];
 var models = store.get("models") || [{},{},{}];
 var openAll = false;
+var BRANDS = ["Blue Star","Carrier","Daikin","Godrej","Haier","Hitachi","LG","Lloyd","Midea","Mitsubishi Electric","O General","Panasonic","Samsung","Voltas","Whirlpool"];
+var scanMsgs = {};
+function dispName(m, i){ var b = m.brand && m.brand !== "Other" ? m.brand + " " : ""; return (b + (m.name || "")).trim() || ("Model "+(i+1)); }
+function webSearchUrl(m){ return "https://www.google.com/search?q=" + encodeURIComponent(((m.brand && m.brand !== "Other") ? m.brand + " " : "") + (m.name || "") + " ISEER BEE star label datasheet"); }
 function renderModels(){
   var box = $("models"); box.innerHTML = "";
   models.forEach(function(m, i){
     var d = document.createElement("div"); d.className = "model";
-    var filled = m.cap || m.iseer || m.kwh;
-    var h = '<details'+(filled && !openAll ? '' : ' open')+'><summary><span class="dot" style="width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem">'+(i+1)+'</span><b class="mname">'+esc(m.name || ("Model "+(i+1)))+'</b><span class="chev">'+(filled? esc((m.iseer?"ISEER "+m.iseer:"")+(m.cap?" · "+m.cap+" W":"")) : "")+' ▾</span></summary><div class="mgrid">';
+    var filled = m.cap || m.iseer || m.kwh, auto = m.auto || [];
+    var h = '<details'+(filled && !openAll ? '' : ' open')+'><summary><span class="dot" style="width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem">'+(i+1)+'</span><b class="mname">'+esc(dispName(m,i))+'</b><span class="chev">'+(filled? esc((m.iseer?"ISEER "+m.iseer:"")+(m.cap?" · "+m.cap+" W":"")) : "")+' ▾</span></summary>';
+    h += '<div class="tools">';
+    h += '<label class="btn small">'+esc(t("tPhoto"))+'<input type="file" accept="image/*" capture="environment" data-photo="'+i+'"></label>';
+    h += '<label class="btn small ghost">'+esc(t("tUpload"))+'<input type="file" accept="image/*" data-upload="'+i+'"></label>';
+    h += '<label class="btn small ghost">'+esc(t("tQR"))+'<input type="file" accept="image/*" capture="environment" data-qr="'+i+'"></label>';
+    h += '<a class="btn small ghost" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=com.beestarlabel">'+esc(t("tBEE"))+'</a>';
+    h += '<a class="btn small ghost" target="_blank" rel="noopener noreferrer" data-web="'+i+'" href="'+esc(webSearchUrl(m))+'">'+esc(t("tWeb"))+'</a>';
+    h += '</div><div class="scanmsg" id="m'+i+'_scan" aria-live="polite">'+(scanMsgs[i] || "")+'</div><div class="mgrid">';
     FIELDS.forEach(function(f){
-      var id = "m"+i+"_"+f.k;
+      var id = "m"+i+"_"+f.k, cls = auto.indexOf(f.k) >= 0 ? ' class="auto"' : '';
       h += '<label class="f'+((f.k==="name"||f.k==="src")?' full':'')+'"><span>'+esc(t(f.lab))+'</span>';
-      if(f.type === "select") h += '<select id="'+id+'"><option value="split">'+esc(t("typeSplit"))+'</option><option value="window">'+esc(t("typeWindow"))+'</option></select>';
-      else h += '<input id="'+id+'" type="'+f.type+'"'+(f.step?' step="'+f.step+'" inputmode="decimal"':'')+'>';
+      if(f.type === "select") h += '<select id="'+id+'"'+cls+'><option value="split">'+esc(t("typeSplit"))+'</option><option value="window">'+esc(t("typeWindow"))+'</option></select>';
+      else if(f.type === "brand") h += '<select id="'+id+'"'+cls+'><option value="">'+esc(t("brandPick"))+'</option>'+BRANDS.map(function(b){ return '<option>'+esc(b)+'</option>'; }).join("")+'<option value="Other">'+esc(t("brandOther"))+'</option></select>';
+      else h += '<input id="'+id+'"'+cls+' type="'+f.type+'"'+(f.step?' step="'+f.step+'" inputmode="decimal"':'')+'>';
       h += '</label>';
     });
     h += '</div><details><summary style="font-size:.85rem">'+esc(t("mPaste"))+'</summary><textarea id="m'+i+'_paste" aria-label="'+esc(t("mPaste"))+'"></textarea><button class="btn small ghost" type="button" data-fill="'+i+'" style="margin-top:6px">'+esc(t("btnFill"))+'</button><div class="note" id="m'+i+'_fillmsg"></div></details></details>';
     d.innerHTML = h; box.appendChild(d);
     FIELDS.forEach(function(f){ var el = $("m"+i+"_"+f.k); if(m[f.k] != null) el.value = m[f.k]; else if(f.k==="type") el.value = "split";
-      el.addEventListener("input", function(){ models[i][f.k] = el.value; if(f.k==="name"){ d.querySelector(".mname").textContent = el.value || ("Model "+(i+1)); } store.set("models", models); }); });
+      el.addEventListener("input", function(){ models[i][f.k] = el.value; el.classList.remove("auto");
+        if(models[i].auto) models[i].auto = models[i].auto.filter(function(k){ return k !== f.k; });
+        if(f.k==="name" || f.k==="brand"){ d.querySelector(".mname").textContent = dispName(models[i], i); d.querySelector("[data-web]").href = webSearchUrl(models[i]); }
+        store.set("models", models); });
+      if(f.type === "brand" || f.type === "select") el.addEventListener("change", function(){ el.dispatchEvent(new Event("input")); });
+    });
   });
   box.querySelectorAll("[data-fill]").forEach(function(b){ b.onclick = function(){ fillFromText(+b.getAttribute("data-fill")); }; });
+  box.querySelectorAll("[data-photo]").forEach(function(inp){ inp.onchange = function(){ var f = inp.files && inp.files[0]; inp.value = ""; if(f) onLabelPhoto(+inp.getAttribute("data-photo"), f); }; });
+  box.querySelectorAll("[data-upload]").forEach(function(inp){ inp.onchange = function(){ var f = inp.files && inp.files[0]; inp.value = ""; if(f) onLabelPhoto(+inp.getAttribute("data-upload"), f, true); }; });
+  box.querySelectorAll("[data-qr]").forEach(function(inp){ inp.onchange = function(){ var f = inp.files && inp.files[0]; inp.value = ""; if(f) onQRPhoto(+inp.getAttribute("data-qr"), f); }; });
+  box.querySelectorAll("[data-web]").forEach(function(a){ a.onclick = function(e){ var m = models[+a.getAttribute("data-web")]; if(!m.name){ e.preventDefault(); setScan(+a.getAttribute("data-web"), esc(t("needModel"))); } }; });
+}
+function setScan(i, html){ scanMsgs[i] = html; var el = $("m"+i+"_scan"); if(el) el.innerHTML = html; }
+
+/* ---------- Reading label text (paste, photo, QR) ---------- */
+function parseSpec(raw){
+  var txt = String(raw || "");
+  // URL query strings: key=value&key=value -> lines
+  try{ if(/^https?:\/\//i.test(txt.trim())){ var u = new URL(txt.trim()); u.searchParams.forEach(function(v, k){ txt += "\n" + k + ": " + v; }); } }catch(e){}
+  txt = txt.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2");          // 5,20 -> 5.20 (not 5,000)
+  var out = {}, got = [];
+  function grab(res, key, label, fix){ for(var r=0;r<res.length;r++){ var m = txt.match(res[r]); if(m){ var v = m[1].replace(/,/g,"").trim(); out[key] = fix ? fix(v) : v; got.push(label); return; } } }
+  grab([/ISEER[^0-9\n]{0,30}(\d(?:\.\d{1,2}))/i], "iseer", "ISEER");
+  grab([/(?:capacity|cooling)[^\n]{0,60}?100\s*%[^0-9\n]{0,25}(\d[\d,]{3,5})/i, /(?:rated\s*)?cooling\s*capacity[^0-9]{0,40}(\d[\d,]{2,6})\s*W\b/i, /capacity[^0-9\n]{0,20}(\d[\d,]{3,5})/i, /\b(\d{4})\s*W(?:att)?s?\b/i], "cap", "capacity");
+  grab([/(\d[\d,]{2,5}(?:\.\d+)?)\s*(?:kWh|units)\s*(?:\/|per)\s*(?:year|yr|annum)/i, /(?:annual|electricity)\s*(?:energy\s*)?consumption[^0-9]{0,50}(\d[\d,]{2,5}(?:\.\d+)?)/i, /\bkwh[^0-9\n]{0,20}(\d{3,4})/i], "kwh", "kWh/yr");
+  grab([/\b([1-5])\s*(?:-|\s)?\s*(?:star|★)/i], "star", "stars");
+  grab([/(?:label\s*(?:period|year)|valid(?:ity)?)[^0-9]{0,20}(?:\d{1,2}[\/.-]\d{1,2}[\/.-])?(20[2-3]\d)/i, /model\s*\/\s*year[^\n]{0,40}?(20[2-3]\d)/i, /(?:year)[^0-9\n]{0,20}(20[2-3]\d)/i, /(20[2-3]\d)\s*(?:label|BEE)/i], "year", "label year");
+  grab([/\b(R-?\s?(?:32|410A|22|290|454B))\b/i], "ref", "refrigerant", function(v){ return v.replace(/\s/g,"").toUpperCase(); });
+  grab([/model\s*\/\s*year\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\.]{3,24})/i, /model(?:\s*(?:no|number|name))?\.?\s*[:\-]\s*([A-Z0-9][A-Z0-9\-\/\.]{3,24})/i], "name", "model");
+  for(var b=0;b<BRANDS.length;b++){ if(new RegExp("\\b" + BRANDS[b].replace(/\s+/g,"\\s*") + "\\b", "i").test(txt)){ out.brand = BRANDS[b]; got.push("brand"); break; } }
+  if(/\b(?:window|unitary)\b/i.test(txt)){ out.type = "window"; got.push("type"); } else if(/\bsplit\b/i.test(txt)){ out.type = "split"; got.push("type"); }
+  if(out.iseer && (+out.iseer < 2 || +out.iseer > 9)){ delete out.iseer; got.splice(got.indexOf("ISEER"),1); }
+  if(out.cap && (+out.cap < 1500 || +out.cap > 12000)){ delete out.cap; got.splice(got.indexOf("capacity"),1); }
+  return {vals:out, got:got};
+}
+function applySpec(i, r, srcLabel){
+  var keys = Object.keys(r.vals);
+  keys.forEach(function(k){ models[i][k] = r.vals[k]; });
+  models[i].auto = keys;
+  if(keys.length && !models[i].src) models[i].src = srcLabel;
+  store.set("models", models); openAll = true; renderModels(); openAll = false;
 }
 function fillFromText(i){
-  var txt = $("m"+i+"_paste").value || "", got = [];
-  function grab(re, key, label){ var m = txt.match(re); if(m){ models[i][key] = m[1].replace(/,/g,""); got.push(label); } }
-  grab(/ISEER[^0-9]{0,25}([0-9]+(?:\.[0-9]+)?)/i, "iseer", "ISEER");
-  grab(/(?:rated\s*)?cooling\s*capacity[^0-9]{0,40}([0-9][0-9,]{2,6})\s*W\b/i, "cap", "capacity");
-  if(!models[i].cap) grab(/\b([0-9][0-9,]{3,5})\s*W(?:att)?s?\b/i, "cap", "capacity");
-  grab(/([0-9][0-9,]{2,5}(?:\.[0-9]+)?)\s*kWh\s*(?:\/|per)\s*(?:year|yr|annum)/i, "kwh", "kWh/yr");
-  if(!models[i].kwh) grab(/annual\s*energy\s*consumption[^0-9]{0,30}([0-9][0-9,]{2,5}(?:\.[0-9]+)?)/i, "kwh", "kWh/yr");
-  grab(/\b([1-5])\s*(?:-|\s)?\s*(?:star|★)/i, "star", "stars");
-  grab(/(?:label|year|valid)[^0-9]{0,20}(20[1-3][0-9])/i, "year", "label year");
-  if(!models[i].year) grab(/(20[1-3][0-9])\s*(?:label|star\s*label|BEE)/i, "year", "label year");
-  grab(/\b(R-?\s?(?:32|410A|22|290|454B))\b/i, "ref", "refrigerant");
-  if(/window/i.test(txt)){ models[i].type = "window"; got.push("type"); }
-  if(got.length && !models[i].src) models[i].src = "Pasted datasheet text";
-  store.set("models", models); openAll = true; renderModels(); openAll = false;
-  $("m"+i+"_fillmsg").textContent = got.length ? t("filled",{f:got.join(", ")}) : t("nothingFound");
+  var r = parseSpec($("m"+i+"_paste").value);
+  if(r.got.length) applySpec(i, r, "Pasted datasheet text");
+  $("m"+i+"_fillmsg").textContent = r.got.length ? t("filled",{f:r.got.join(", ")}) : t("nothingFound");
   var det = $("m"+i+"_paste").closest("details"); if(det) det.open = true;
+}
+var loaded = {};
+function loadScript(src){
+  if(loaded[src]) return loaded[src];
+  loaded[src] = new Promise(function(ok, bad){ var sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = function(){ loaded[src] = null; bad(new Error("load")); }; document.head.appendChild(sc); });
+  return loaded[src];
+}
+function fileToCanvas(file, maxSide, gray){
+  return createImageBitmap(file).then(function(bmp){
+    var k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width*k), h = Math.round(bmp.height*k);
+    var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d", {willReadFrequently:true});
+    if(gray) x.filter = "grayscale(1) contrast(1.6)";
+    x.drawImage(bmp, 0, 0, w, h); return {canvas:c, ctx:x, bmp:bmp, w:w, h:h};
+  });
+}
+function onLabelPhoto(i, file, alsoQR){
+  setScan(i, esc(t("readFirst")));
+  var qrP = alsoQR ? decodeQR(file).catch(function(){ return null; }) : Promise.resolve(null);
+  var base = new URL("./", location.href).href;
+  Promise.all([loadScript("tesseract.min.js"), fileToCanvas(file, 2200, true)]).then(function(res){
+    var cv = res[1];
+    return Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base, langPath: base, gzip: true, workerBlobURL: false,
+      logger: function(m){ if(m.status === "recognizing text") setScan(i, esc(t("readWait",{p:Math.round(m.progress*100)}))); } })
+      .then(function(w){ return w.recognize(cv.canvas).then(function(out){ w.terminate(); return out.data.text; }); });
+  }).then(function(text){
+    return qrP.then(function(qv){ return {text:text, qr:qv}; });
+  }).then(function(res){
+    var r = parseSpec(res.text), extra = "";
+    if(res.qr){
+      var q = parseSpec(res.qr);
+      Object.keys(q.vals).forEach(function(k){ if(r.vals[k] == null){ r.vals[k] = q.vals[k]; r.got.push(k === "iseer" ? "ISEER" : k); } });
+      try{ var u = new URL(res.qr.trim()); if(/^https?:$/.test(u.protocol)){ var off = /(^|\.)(beestarlabel\.com|beeindia\.gov\.in|gov\.in|nic\.in)$/i.test(u.hostname);
+        extra = '<br>' + esc(t("qrLink",{d:u.hostname})) + ' <a target="_blank" rel="noopener noreferrer" href="'+esc(u.href)+'">'+esc(t(off ? "qrOpen" : "qrOpenOther"))+'</a>' + (off ? '' : '<br><b>'+esc(t("qrNotBee"))+'</b>'); } }catch(e){}
+    }
+    if(r.got.length){ applySpec(i, r, alsoQR ? "BEE label image" : "BEE label photo"); setScan(i, esc(t("readDone",{f:r.got.join(", ")})) + extra); }
+    else setScan(i, esc(t("readNone")) + extra);
+  }).catch(function(){ setScan(i, esc(t("readNone"))); });
+}
+function decodeQR(file){
+  return fileToCanvas(file, 1600, false).then(function(cv){
+    var viaNative = ("BarcodeDetector" in window) ? new BarcodeDetector({formats:["qr_code"]}).detect(cv.bmp).then(function(r){ return r && r.length ? r[0].rawValue : null; }).catch(function(){ return null; }) : Promise.resolve(null);
+    return viaNative.then(function(v){
+      if(v) return v;
+      return loadScript("jsqr.js").then(function(){ var d = cv.ctx.getImageData(0, 0, cv.w, cv.h); var q = jsQR(d.data, cv.w, cv.h, {inversionAttempts:"attemptBoth"}); return q ? q.data : null; });
+    });
+  });
+}
+function onQRPhoto(i, file){
+  setScan(i, "…");
+  decodeQR(file).then(function(val){
+    if(!val){ setScan(i, esc(t("qrNone"))); return; }
+    var r = parseSpec(val), h = "";
+    if(r.got.length){ applySpec(i, r, "BEE label QR code"); h += esc(t("qrFilled",{f:r.got.join(", ")})); }
+    var url = null; try{ var u = new URL(val.trim()); if(u.protocol === "https:" || u.protocol === "http:") url = u; }catch(e){}
+    if(url){
+      var official = /(^|\.)(beestarlabel\.com|beeindia\.gov\.in|gov\.in|nic\.in)$/i.test(url.hostname);
+      h += (h ? "<br>" : "") + esc(t("qrLink",{d:url.hostname})) + ' <a target="_blank" rel="noopener noreferrer" href="'+esc(url.href)+'">'+esc(t(official ? "qrOpen" : "qrOpenOther"))+'</a>';
+      if(!official) h += '<br><b>'+esc(t("qrNotBee"))+'</b>';
+      if(!r.got.length) h += '<br>' + esc(t("qrTip"));
+    } else if(!r.got.length){
+      h += esc(t("qrText")) + ' <code>' + esc(val.slice(0, 300)) + '</code><br>' + esc(t("qrTip"));
+    }
+    setScan(i, h);
+  }).catch(function(){ setScan(i, esc(t("qrNone"))); });
 }
 function useHours(){ var p = store.get("adv") || readAdv(); return {hy:(p.hours||8)*30*(p.months||8), rate:p.rate||8.4}; }
 function runCompare(){
   var u = useHours(), needW = lastNeedW || store.get("needW");
   var list = models.map(function(m, i){
     var cap = num(m.cap), ise = num(m.iseer), kwh = num(m.kwh), type = m.type || "split";
-    if(cap==null && ise==null && kwh==null && !m.name) return null;
-    var name = m.name || ("Model "+(i+1));
+    if(cap==null && ise==null && kwh==null && !m.name && !m.brand) return null;
+    var name = dispName(m, i);
     var cost = null, costHow = "";
     if(kwh){ cost = kwh / LABEL_HOURS * u.hy * u.rate; costHow = "label kWh ÷ 1,600 h × "+inr(u.hy)+" h × ₹"+u.rate; }
     else if(cap && ise){ cost = cap/1000*LOAD/ise * u.hy * u.rate; costHow = "capacity kW × 0.57 ÷ ISEER × "+inr(u.hy)+" h × ₹"+u.rate; }
@@ -765,7 +875,7 @@ document.querySelectorAll(".lang button").forEach(function(b){ b.onclick = funct
 $("advForm").addEventListener("submit", function(e){ e.preventDefault(); runAdvisor(); });
 $("cmpBtn").onclick = function(){ runCompare(); var o = $("cmpOut"); if(o.scrollIntoView) o.scrollIntoView({behavior:"smooth", block:"start"}); };
 $("demoBtn").onclick = demo;
-$("clearBtn").onclick = function(){ models = [{},{},{}]; store.set("models", models); renderModels(); $("cmpOut").innerHTML = ""; };
+$("clearBtn").onclick = function(){ models = [{},{},{}]; scanMsgs = {}; store.set("models", models); renderModels(); $("cmpOut").innerHTML = ""; };
 $("sIseer").addEventListener("input", runStar); $("sType").addEventListener("change", runStar);
 
 /* ---------- Install + offline + update ---------- */
