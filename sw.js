@@ -1,5 +1,5 @@
 // AC Buying Advisor – offline cache. Change VERSION on every release.
-const VERSION = "acadv-1.0";
+const VERSION = "acadv-1.1";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); });
 self.addEventListener("activate", e => {

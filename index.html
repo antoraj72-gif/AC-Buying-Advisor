@@ -105,7 +105,27 @@ summary{cursor:pointer;font-weight:700;color:var(--deep)}
 .starbox .now{border-color:var(--sun);background:var(--sun2)}
 .sum{background:#f6fbfc;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;font-size:.92rem}
 .foot{text-align:center;font-size:.75rem;color:var(--muted);margin-top:18px}
+/* size chart + star scale */
+.viz{margin-top:14px}
+.viz .vrow{margin:14px 0}
+.viz .vlab{font-size:.8rem;font-weight:600;color:#2b4651;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.viz .bar{position:relative;display:flex;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.viz .seg{display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.viz .seg.dk{color:#fff}
+.viz .bar{overflow:visible}
+.viz .seg:first-child{border-radius:7px 0 0 7px}.viz .seg:last-of-type{border-radius:0 7px 7px 0}
+.viz .mark{position:absolute;top:-6px;bottom:-6px;width:4px;background:linear-gradient(var(--bad) 0 10px,transparent 10px calc(100% - 10px),var(--bad) calc(100% - 10px));border-radius:2px}
+.viz .vrow.you .bar{border:2px solid var(--deep)}
+.viz .axis{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:2px}
+.viz .cap{font-size:.8rem;color:var(--muted);margin-top:6px}
 @media (max-width:640px){
+  header{padding:12px 12px 48px}
+  .top{gap:8px}
+  .logo{width:34px;height:34px}
+  .brand h1{font-size:1rem;line-height:1.2}
+  .brand p{display:none}
+  #installBtn{padding:5px 10px!important;font-size:.75rem!important}
+  .lang button{padding:5px 9px;font-size:.8rem}
   .grid{grid-template-columns:1fr}
   .models{grid-template-columns:1fr}
   .starbox{grid-template-columns:1fr}
@@ -213,6 +233,7 @@ summary{cursor:pointer;font-weight:700;color:var(--deep)}
     </label>
   </div>
   <div class="starbox" id="starOut"></div>
+  <div class="viz" id="starViz"></div>
   <h3 data-t="tblTitle">BEE star tables (ISEER, kWh/kWh)</h3>
   <div class="cmpwrap"><table id="tblStars"></table></div>
   <p class="note" data-t="tblNote">Tip: scan the QR code on any BEE label with the official BEE Star Label app to confirm a model's registered figures.</p>
@@ -223,7 +244,7 @@ summary{cursor:pointer;font-weight:700;color:var(--deep)}
   <h2 data-t="aboutTitle">About this advisor</h2>
   <div id="aboutBody"></div>
 </section>
-<p class="foot"><span data-t="appName">AC Buying Advisor</span> 1.0 · <span data-t="footPriv">Works offline. Nothing you type leaves your phone.</span></p>
+<p class="foot"><span data-t="appName">AC Buying Advisor</span> 1.1 · <span data-t="footPriv">Works offline. Nothing you type leaves your phone.</span></p>
 </main>
 
 <script>
@@ -283,7 +304,7 @@ var T = {
   advPayGood:" That is a good deal.", advPayBad:" That is slow; a 3★ or 4★ is better value.",
   saveLine:"Choosing 5★ over 3★ saves about ₹{s} a year at your use.",
   estNote:"Estimates. Real bills depend on the set temperature (24–26°C saves the most), insulation and slab rates. Sizing uses a common Indian rule of thumb, not a BEE figure.",
-  btnShare:"Share on WhatsApp", btnToCompare:"Compare real models", btnPrint:"Save as PDF", btnCopy:"Copy result", copied:"Copied", btnInstall:"Install", btnUpdate:"Check for update", upLatest:"You have the latest version.", upNew:"Successfully new version updated", upOffline:"Could not check now. Try again when online.",
+  btnShare:"Share on WhatsApp", btnToCompare:"Compare real models", btnPrint:"Save as PDF", btnCopy:"Copy result", copied:"Copied", btnInstall:"Install", vSizeTitle:"Which ton for which room", vYou:"Your room (your answers)", vShade:"Shaded, middle floor, 2 people", vHot:"Top floor, afternoon sun, 2 people", vSurvey:"survey", vSqft:"sq ft", vSizeCap:"The red line is your room ({a} sq ft). Each band shows the room sizes one AC size covers.", vStarTitle:"How the same ISEER is rated in each BEE table", vStarCap:"The red line is ISEER {i}. The bands moved right in 2026, so the same AC earns fewer stars.", vBelow:"<1★", btnUpdate:"Check for update", upLatest:"You have the latest version.", upNew:"Successfully new version updated", upOffline:"Could not check now. Try again when online.",
   cmpTitle:"Compare up to 3 models",
   cmpLead:"Type the numbers from each model's BEE label or public datasheet, or paste the datasheet text and tap Fill. Every number shows where it came from.",
   btnDemo:"Try with sample models", btnClear:"Clear all", btnCompare:"Compare",
@@ -316,11 +337,11 @@ var T = {
   appName:"ஏசி வாங்கும் ஆலோசகர்", tagline:"உங்கள் அறைக்கு சரியான ஏசி. ஒவ்வொரு எண்ணுக்கும் ஆதாரம்.",
   tabAdvisor:"ஆலோசனை", tabCompare:"ஒப்பிடு", tabStar:"ஸ்டார் சரிபார்", tabAbout:"விவரம்",
   advTitle:"உங்கள் அறைக்கு எந்த ஏசி தேவை?",
-  advLead:"6 எளிய கேள்விகளுக்கு பதில் சொல்லுங்கள். டன் அளவு, லாபம் தரும் ஸ்டார், ஆண்டு மின் செலவு — அனைத்தும் கிடைக்கும்.",
+  advLead:"6 எளிய கேள்விகளுக்குப் பதில் சொல்லுங்கள். டன் அளவு, லாபம் தரும் ஸ்டார், ஆண்டு மின் செலவு — அனைத்தும் கிடைக்கும்.",
   qLen:"அறை நீளம் (அடி)", qWid:"அறை அகலம் (அடி)", qFloor:"அறை எந்த தளத்தில் உள்ளது?",
   floorMid:"கீழ் / நடு தளம்", floorTop:"மேல் தளம் (கூரையில் வெயில்)",
   qSun:"அறைக்கு எவ்வளவு வெயில் வரும்?", sunShade:"பெரும்பாலும் நிழல்", sunMorning:"காலை வெயில் (கிழக்கு)", sunAfternoon:"மதிய வெயில் (மேற்கு / தெற்கு)",
-  qPeople:"அறையில் வழக்கமாக இருப்பவர்கள்", qCeil:"கூரை உயரம் (அடி)",
+  qPeople:"அறையில் வழக்கமாக இருப்பவர்கள்", qCeil:"உட்கூரை உயரம் (அடி)",
   qHeat:"அருகில் சமையலறை, அல்லது பல மின் சாதனங்கள் (கணினி, டிவி, ஃப்ரிட்ஜ்)", qGlass:"பெரிய கண்ணாடி ஜன்னல் அல்லது கண்ணாடிச் சுவர்",
   qType:"ஏசி வகை", typeSplit:"ஸ்பிளிட் (இன்வெர்ட்டர்)", typeWindow:"விண்டோ",
   qHours:"ஒரு நாளில் பயன்படுத்தும் மணி நேரம்", qMonths:"ஆண்டில் பயன்படுத்தும் மாதங்கள்", qRate:"மின் கட்டணம் (₹ / யூனிட்)",
@@ -330,7 +351,7 @@ var T = {
   costTitle:"உங்கள் பயன்பாட்டில் மதிப்பிடப்பட்ட மின் செலவு",
   colStar:"ஸ்டார் (2026 லேபிள்)", colIseer:"வழக்கமான ISEER", colUnits:"யூனிட் / ஆண்டு", colCost:"₹ / ஆண்டு",
   how:"நான் கணக்கிட்ட விதம்",
-  hArea:"அறையின் பரப்பு", hBase:"அடிப்படை வெப்பச் சுமை", hCeil:"கூரை உயரக் காரணி", hFloor:"மேல் தளக் கூரை", hSun:"வெயில்", hGlass:"பெரிய கண்ணாடி",
+  hArea:"அறையின் பரப்பு", hBase:"அடிப்படை வெப்பச் சுமை", hCeil:"உட்கூரை உயரக் காரணி", hFloor:"மேல் தளக் கூரை", hSun:"வெயில்", hGlass:"பெரிய கண்ணாடி",
   hPeople:"கூடுதல் நபர்கள்", hHeat:"சமையலறை / சாதனங்கள்", hTotal:"தேவையான மொத்த குளிர்ச்சி", hNeed:"டன்னில்", hSize:"தேவைக்கு மேல் உள்ள அருகிலுள்ள ஏசி அளவு",
   hCost:"மின் செலவு = ஏசி திறன் (kW) × 0.57 சராசரி சுமை ÷ ISEER × பயன்பாட்டு நேரம் × ₹ / யூனிட்",
   hHours:"ஆண்டு பயன்பாட்டு நேரம்",
@@ -340,20 +361,20 @@ var T = {
   advMid:"ஆண்டுக்கு {h} மணி நேரத்தில், கூடுதல் விலை குறைவாக இருந்தால் 4★ அல்லது 5★ நல்லது.",
   advLight:"ஆண்டுக்கு {h} மணி நேரத்தில், 3★ இன்வெர்ட்டரே சரியான தேர்வு; 5★ விலை திரும்ப வர நீண்ட காலம் ஆகும்.",
   advPay:"3★ ஐ விட 5★ ஆண்டுக்கு சுமார் ₹{s} சேமிக்கும்; கூடுதல் ₹{d} சுமார் {y} ஆண்டுகளில் திரும்ப வரும்.",
-  advPayGood:" இது நல்ல ஒப்பந்தம்.", advPayBad:" இது மெதுவானது; 3★ அல்லது 4★ சிறந்த மதிப்பு.",
+  advPayGood:" இது லாபமான தேர்வு.", advPayBad:" இது மெதுவானது; 3★ அல்லது 4★ சிறந்த மதிப்பு.",
   saveLine:"3★ க்குப் பதில் 5★ எடுத்தால் உங்கள் பயன்பாட்டில் ஆண்டுக்கு சுமார் ₹{s} சேமிப்பு.",
   estNote:"இவை மதிப்பீடுகள். உண்மையான கட்டணம் வெப்பநிலை அமைப்பு (24–26°C அதிகம் சேமிக்கும்), காப்பு, ஸ்லாப் கட்டணம் ஆகியவற்றைப் பொறுத்தது. டன் அளவு பொதுவான இந்திய நடைமுறை விதி; BEE எண் அல்ல.",
-  btnShare:"வாட்ஸ்அப்பில் பகிர்", btnToCompare:"உண்மையான மாடல்களை ஒப்பிடு", btnPrint:"PDF ஆக சேமி", btnCopy:"முடிவை நகலெடு", copied:"நகலெடுக்கப்பட்டது", btnInstall:"நிறுவு", btnUpdate:"புதுப்பிப்பைச் சரிபார்", upLatest:"உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.", upNew:"புதிய பதிப்பு வெற்றிகரமாக புதுப்பிக்கப்பட்டது", upOffline:"இப்போது சரிபார்க்க முடியவில்லை. இணையம் இருக்கும்போது முயற்சிக்கவும்.",
+  btnShare:"வாட்ஸ்அப்பில் பகிர்", btnToCompare:"உண்மையான மாடல்களை ஒப்பிடு", btnPrint:"PDF ஆக சேமி", btnCopy:"முடிவை நகலெடு", copied:"நகலெடுக்கப்பட்டது", btnInstall:"நிறுவு", vSizeTitle:"எந்த அறைக்கு எத்தனை டன்", vYou:"உங்கள் அறை (உங்கள் பதில்கள்)", vShade:"நிழல், நடு தளம், 2 பேர்", vHot:"மேல் தளம், மதிய வெயில், 2 பேர்", vSurvey:"ஆய்வு தேவை", vSqft:"ச.அடி", vSizeCap:"சிவப்புக் கோடு உங்கள் அறை ({a} ச.அடி). ஒவ்வொரு பட்டையும் ஒரு ஏசி அளவு எந்த அறை அளவுகளுக்குப் பொருந்தும் என்பதைக் காட்டுகிறது.", vStarTitle:"ஒரே ISEER ஒவ்வொரு BEE அட்டவணையிலும் பெறும் ஸ்டார்", vStarCap:"சிவப்புக் கோடு ISEER {i}. 2026 இல் பட்டைகள் வலப்புறம் நகர்ந்தன; அதனால் அதே ஏசிக்கு குறைவான ஸ்டார்.", vBelow:"<1★", btnUpdate:"புதுப்பிப்பைச் சரிபார்", upLatest:"உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.", upNew:"புதிய பதிப்பு வெற்றிகரமாக புதுப்பிக்கப்பட்டது", upOffline:"இப்போது சரிபார்க்க முடியவில்லை. இணையம் இருக்கும்போது முயற்சிக்கவும்.",
   cmpTitle:"3 மாடல்கள் வரை ஒப்பிடுங்கள்",
   cmpLead:"ஒவ்வொரு மாடலின் BEE லேபிள் அல்லது டேட்டாஷீட்டில் உள்ள எண்களை உள்ளிடுங்கள், அல்லது டேட்டாஷீட் உரையை ஒட்டி 'நிரப்பு' அழுத்துங்கள். ஒவ்வொரு எண்ணும் எங்கிருந்து வந்தது என்பதைக் காட்டும்.",
   btnDemo:"மாதிரி மாடல்களுடன் முயற்சி", btnClear:"அனைத்தையும் அழி", btnCompare:"ஒப்பிடு",
   mName:"மாடல் பெயர்", mType:"வகை", mCap:"குளிர்விக்கும் திறன் (W)", mIseer:"ISEER", mKwh:"லேபிளில் ஆண்டு மின்சாரம் (kWh/ஆண்டு)",
-  mStar:"லேபிளில் உள்ள ஸ்டார்", mYear:"லேபிள் ஆண்டு", mRef:"ரெஃப்ரிஜிரண்ட்", mWar:"கம்ப்ரசர் வாரண்டி (ஆண்டுகள்)", mPrice:"விலை (₹)",
+  mStar:"லேபிளில் உள்ள ஸ்டார்", mYear:"லேபிள் ஆண்டு", mRef:"குளிர்பதன வாயு (ரெஃப்ரிஜிரண்ட்)", mWar:"கம்ப்ரசர் வாரண்டி (ஆண்டுகள்)", mPrice:"விலை (₹)",
   mSrc:"இந்த எண்கள் எங்கிருந்து? (லிங்க் அல்லது 'லேபிள் படம்')", mPaste:"டேட்டாஷீட் உரையை இங்கே ஒட்டவும் (விருப்பம்)", btnFill:"ஒட்டிய உரையிலிருந்து நிரப்பு",
   filled:"நிரப்பப்பட்டது: {f}", nothingFound:"ஒட்டிய உரையில் எண்கள் கிடைக்கவில்லை.",
   rCap:"குளிர்விக்கும் திறன்", rFit:"உங்கள் அறைக்குப் பொருந்துமா?", rIseer:"ISEER", rKwh:"லேபிள் மின்சாரம்", rClaim:"லேபிளில்",
   r26:"இன்றைய ஸ்டார் (2026 அட்டவணை)", r28:"2028 முதல் ஸ்டார்", rCost:"மின் செலவு / ஆண்டு", rPrice:"விலை", r10:"10 ஆண்டு செலவு (விலை + மின்சாரம்)",
-  rRef:"ரெஃப்ரிஜிரண்ட்", rWar:"கம்ப்ரசர் வாரண்டி",
+  rRef:"குளிர்பதன வாயு", rWar:"கம்ப்ரசர் வாரண்டி",
   fitOk:"ஆம்", fitLow:"மிகச் சிறியது", fitHigh:"தேவையை விடப் பெரியது", fitNA:"முதலில் ஆலோசனையை இயக்கவும்",
   srcFrom:"ஆதாரம்", calcTag:"கணக்கு", dsTag:"லேபிள்/DS",
   wClaim:"{m}: லேபிளில் {c}★ ({y} லேபிள்), ஆனால் ISEER {i} என்பது 2026 அட்டவணையில் {n}★. பழைய ஸ்டாக் திறன் குறைந்தது அல்ல, ஆனால் அது இன்றைய {c}★ அல்ல.",
@@ -374,7 +395,7 @@ var T = {
  }
 };
 var lang = "en", applying = false;
-var APP_VERSION = "1.0";
+var APP_VERSION = "1.1";
 function t(k, v){ var s = (T[lang][k] != null ? T[lang][k] : T.en[k]) || k; if(v){ for(var x in v){ s = s.split("{"+x+"}").join(v[x]); } } return s; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function inr(n){ return Math.round(n).toLocaleString("en-IN"); }
@@ -457,6 +478,7 @@ function runAdvisor(){
   h += '<div class="result" aria-live="polite"><div class="hero"><div style="font-size:.85rem;color:var(--muted);font-weight:600">'+esc(t("resFor"))+'</div>';
   h += '<div class="big">'+s.pick+' '+esc(t("ton"))+' '+esc(typeName)+'</div>';
   h += '<span class="pill">'+esc(t("starPick"))+': '+pick+'★ '+(p.type==="split"?t("inv"):"")+'</span></div><div class="body">';
+  h += sizeChart(p, s);
   if(s.big) h += '<div class="warn bad">'+esc(t("bigRoom"))+'</div>';
   else if(s.edge) h += '<div class="warn">'+esc(t("edge",{s:s.next}))+'</div>';
   h += '<p style="margin:4px 0 0"><b>'+esc(t("starWhy"))+':</b> '+esc(why)+'</p>';
@@ -492,6 +514,65 @@ function runAdvisor(){
 function copyText(txt, btn){
   function done(){ var o = btn.textContent; btn.textContent = t("copied"); setTimeout(function(){ btn.textContent = o; }, 1500); }
   try{ navigator.clipboard.writeText(txt).then(done, function(){}); }catch(e){}
+}
+/* ---------- Visual 1: which ton for which room ---------- */
+var TON_COL = {0.75:["#d9f3f7",0],1:["#a8e3ec",0],1.5:["#5cc5d6",0],2:["#1f97ab",1],2.5:["#0f6b7c",1]};
+var AX_MAX = 300;
+function sizeBands(F, add, type){
+  // largest room area (sq ft) each AC size covers: area*85*F + add <= size/0.95*12000
+  var out = [], prev = 0;
+  SIZES[type].forEach(function(sz){
+    var amax = (sz / 0.95 * BTU_PER_TON - add) / (85 * F);
+    if(amax > prev){ out.push({sz:sz, from:prev, to:Math.min(amax, AX_MAX)}); prev = amax; }
+  });
+  if(prev < AX_MAX) out.push({sz:null, from:prev, to:AX_MAX});
+  return out.filter(function(b){ return b.to > b.from && b.from < AX_MAX; });
+}
+function bandBar(bands, markArea){
+  var h = '<div class="bar">';
+  bands.forEach(function(b){
+    var w = (b.to - b.from) / AX_MAX * 100, c = b.sz ? TON_COL[b.sz] : ["#eef2f4",0];
+    h += '<div class="seg'+(c[1]?' dk':'')+'" style="width:'+w.toFixed(2)+'%;background:'+c[0]+'">'+(w > 7 ? (b.sz ? b.sz+' T' : esc(t("vSurvey"))) : '')+'</div>';
+  });
+  if(markArea != null) h += '<div class="mark" style="left:calc('+Math.min(99.5, markArea / AX_MAX * 100).toFixed(2)+'% - 1px)" aria-hidden="true"></div>';
+  return h + '</div>';
+}
+function sizeChart(p, s){
+  var F = s.ceilF * s.floorF * s.sunF * s.glassF, add = s.extraPeople + s.heat;
+  var rows = [
+    {lab:t("vYou"), F:F, add:add, you:true},
+    {lab:t("vShade"), F:1, add:0},
+    {lab:t("vHot"), F:1.15*1.10, add:0}
+  ];
+  var h = '<div class="viz"><h3 style="margin-top:4px">'+esc(t("vSizeTitle"))+'</h3>';
+  rows.forEach(function(r){
+    h += '<div class="vrow'+(r.you?' you':'')+'"><div class="vlab"><span>'+esc(r.lab)+'</span></div>'+bandBar(sizeBands(r.F, r.add, p.type), s.area)+'</div>';
+  });
+  h += '<div class="axis"><span>0</span><span>100</span><span>200</span><span>300 '+esc(t("vSqft"))+'</span></div>';
+  h += '<div class="cap">'+esc(t("vSizeCap",{a:inr(s.area)}))+'</div></div>';
+  return h;
+}
+/* ---------- Visual 2: 2026 star change ---------- */
+var STAR_COL = [["#eef2f4",0],["#fde6cf",0],["#fbc98f",0],["#f6a654",0],["#f08a24",1],["#b85f0c",1]];
+function starScale(ise, type){
+  var lo = type === "split" ? 3.0 : 2.5, hi = type === "split" ? 6.4 : 4.2, span = hi - lo;
+  var h = '<h3>'+esc(t("vStarTitle"))+'</h3>';
+  TABLES[type].forEach(function(tb){
+    var edges = [lo].concat(tb.b).concat([hi]), bar = '<div class="bar">';
+    for(var k=0;k<6;k++){
+      var a = Math.max(lo, edges[k]), z = Math.min(hi, edges[k+1]); if(z <= a) continue;
+      var w = (z - a) / span * 100, c = STAR_COL[k];
+      bar += '<div class="seg'+(c[1]?' dk':'')+'" style="width:'+w.toFixed(2)+'%;background:'+c[0]+'">'+(w > 5 ? (k ? k+'★' : esc(t("vBelow"))) : '')+'</div>';
+    }
+    if(ise != null && ise >= lo) bar += '<div class="mark" style="left:calc('+Math.min(99.5, (Math.min(ise,hi) - lo) / span * 100).toFixed(2)+'% - 1px)" aria-hidden="true"></div>';
+    bar += '</div>';
+    var now = tb.id === "t26";
+    h += '<div class="vrow'+(now?' you':'')+'"><div class="vlab"><span>'+tb.from+' – '+tb.to+(now?' · '+esc(t("nowLbl")):'')+'</span><span>'+(ise!=null?starOf(ise,tb.b)+'★':'')+'</span></div>'+bar+'</div>';
+  });
+  var ticks = []; for(var v = Math.ceil(lo*2)/2; v <= hi + 1e-9; v += 0.5) ticks.push(v.toFixed(1));
+  h += '<div class="axis" style="position:relative;height:14px">'+ticks.map(function(x){ var pct = (parseFloat(x) - lo) / span * 100; return '<span style="position:absolute;left:'+pct.toFixed(2)+'%;transform:translateX('+(pct < 3 ? '0' : '-50%')+')">'+x+'</span>'; }).join("")+'</div>';
+  if(ise != null) h += '<div class="cap">'+esc(t("vStarCap",{i:ise.toFixed(2)}))+'</div>';
+  return '<div class="viz">'+h+'</div>';
 }
 /* ---------- Comparer ---------- */
 var FIELDS = [
@@ -637,6 +718,7 @@ function runStar(){
     h += '<div'+(now?' class="now"':'')+'><b>'+tb.from+' – '+tb.to+(now?' · '+esc(t("nowLbl")):'')+'</b>'+(ise ? starsHtml(starOf(ise, tb.b)) : "–")+'</div>';
   });
   $("starOut").innerHTML = h;
+  $("starViz").innerHTML = starScale(ise, type);
   var th = '<thead><tr><th>Star</th>'+a.map(function(tb){ return '<th>'+tb.from+'–'+tb.to+'</th>'; }).join("")+'</tr></thead><tbody>';
   for(var s=1;s<=5;s++){
     th += '<tr><td>'+s+'★</td>'+a.map(function(tb){ var lo = tb.b[s-1], hi = s<5 ? (tb.b[s]-0.01).toFixed(2) : "+"; return '<td'+(tb.id==="t26"?' style="background:var(--sun2)"':'')+'>'+lo.toFixed(2)+(s<5?' – '+hi:' & above')+'</td>'; }).join("")+'</tr>';
