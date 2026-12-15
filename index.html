@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AC Buying Advisor</title>
+<meta name="claude:search" content="A phone-first AC buying advisor for first-time buyers in India. Answer room questions to get the right tonnage, the star rating that pays back and the yearly running cost, compare up to three models from their BEE label or datasheet with a source for every number, and check any ISEER against the 2025, 2026 and 2028 BEE star tables. English and Tamil.">
+<meta name="theme-color" content="#0b3a4a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light;
+  --ink:#0d2530; --muted:#5b707a; --line:#d7e3e8; --bg:#f3f8fa; --card:#ffffff;
+  --deep:#0b3a4a; --ice:#17a2b8; --ice2:#d9f3f7; --sun:#f08a24; --sun2:#fff1e2;
+  --good:#1f8a4c; --good2:#e3f5ea; --bad:#c0392b; --bad2:#fdecea; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Tamil","Latha",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:linear-gradient(135deg,#0b3a4a 0%,#0f5566 60%,#17788a 100%);color:#fff;padding:18px 16px 54px;position:relative}
+.top{display:flex;align-items:center;gap:12px;max-width:880px;margin:0 auto}
+.logo{width:44px;height:44px;flex:none}
+.brand h1{margin:0;font-size:1.25rem;letter-spacing:.2px}
+.brand p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+.lang{margin-left:8px;display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:#fff;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.85rem}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--deep);font-weight:600}
+nav.tabs{max-width:880px;margin:-38px auto 0;padding:0 12px;display:flex;gap:6px;position:relative;z-index:2;overflow-x:auto}
+nav.tabs button{flex:1;min-width:92px;border:0;background:rgba(255,255,255,.9);padding:11px 8px;border-radius:12px 12px 0 0;cursor:pointer;color:var(--muted);font-weight:600;font-size:.9rem}
+nav.tabs button[aria-selected="true"]{background:var(--card);color:var(--deep);box-shadow:0 -2px 0 var(--sun) inset}
+main{max-width:880px;margin:0 auto;padding:0 12px 90px}
+section.panel{background:var(--card);border-radius:0 0 var(--r) var(--r);padding:18px 16px;box-shadow:0 6px 24px rgba(11,58,74,.07)}
+section.panel[hidden]{display:none}
+h2{font-size:1.15rem;margin:0 0 4px}
+h3{font-size:1rem;margin:18px 0 8px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:.93rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.86rem;font-weight:600;color:#2b4651}
+input[type=number],input[type=text],select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ice);box-shadow:0 0 0 3px var(--ice2)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 0;min-width:100px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:10px 8px;border:1.5px solid var(--line);border-radius:10px;font-weight:500;font-size:.85rem;cursor:pointer;height:100%}
+.seg input:checked+span{border-color:var(--ice);background:var(--ice2);color:var(--deep);font-weight:700}
+.seg input:focus-visible+span{box-shadow:0 0 0 3px var(--ice2)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;font-weight:500;padding:8px 0}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--ice)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 18px;font-weight:700;cursor:pointer;background:var(--sun);color:#fff;font-size:1rem}
+.btn.block{width:100%;margin-top:14px}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.small{padding:8px 12px;font-size:.85rem;border-radius:10px}
+.btn.wa{background:#1f9d55}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.result{margin-top:18px;border:1.5px solid var(--ice);border-radius:var(--r);overflow:hidden}
+.result .hero{background:linear-gradient(120deg,var(--ice2),#fff);padding:16px}
+.big{font-size:2rem;font-weight:800;color:var(--deep);line-height:1.1}
+.pill{display:inline-block;background:var(--sun2);color:#9a4d07;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;margin-top:6px}
+.result .body{padding:14px 16px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.3px;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.pick td{background:var(--good2);font-weight:700}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfe}
+summary{cursor:pointer;font-weight:700;color:var(--deep)}
+.how li{margin:4px 0;font-size:.88rem}
+.note{font-size:.8rem;color:var(--muted);margin-top:10px}
+.warn{background:var(--sun2);border-left:4px solid var(--sun);padding:10px 12px;border-radius:8px;font-size:.88rem;margin:8px 0}
+.bad{background:var(--bad2);border-left-color:var(--bad)}
+.ok{background:var(--good2);border-left-color:var(--good)}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.model{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fcfeff}
+.model h4{margin:0 0 8px;font-size:.95rem;color:var(--deep);display:flex;align-items:center;gap:6px}
+.model h4 .dot{width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem}
+.model label.f{margin-bottom:0;font-size:.76rem}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 8px}
+.mgrid .full{grid-column:1/-1}
+.model>details{margin-top:0;border:0;padding:0;background:none}
+.model>details>summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:.95rem}
+.model>details>summary::-webkit-details-marker{display:none}
+.model>details>summary .chev{margin-left:auto;color:var(--muted);font-size:.8rem}
+.model>details[open]>summary{margin-bottom:10px}
+.model input,.model select,.model textarea{padding:8px 9px;font-size:.9rem}
+.model textarea{min-height:64px;resize:vertical}
+.cmpwrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+.cmp th:first-child,.cmp td:first-child{position:sticky;left:0;background:#fff;min-width:130px;font-weight:600;font-size:.82rem;color:#2b4651;text-transform:none;letter-spacing:0}
+.cmp td{min-width:118px}
+.cmp td.best{background:var(--good2);font-weight:700}
+.tag{display:inline-block;font-size:.66rem;font-weight:700;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle;letter-spacing:.2px}
+.tag.ds{background:var(--ice2);color:#0d6170}
+.tag.calc{background:#ece9fb;color:#4b3aa8}
+.src{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;word-break:break-word}
+.src a{color:#0d6170}
+.stars{color:var(--sun);letter-spacing:1px;font-size:1.05rem}
+.stars .off{color:#cfd9dd}
+.starbox{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.starbox div{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.starbox b{display:block;font-size:.78rem;color:var(--muted);font-weight:600}
+.starbox .now{border-color:var(--sun);background:var(--sun2)}
+.sum{background:#f6fbfc;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;font-size:.92rem}
+.foot{text-align:center;font-size:.75rem;color:var(--muted);margin-top:18px}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .models{grid-template-columns:1fr}
+  .starbox{grid-template-columns:1fr}
+  .big{font-size:1.7rem}
+}
+@media print{header,nav.tabs,.row,.btn{display:none!important} section.panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="34" cy="14" r="9" fill="#f08a24"/>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M18 8v32M8 14l20 20M28 14L8 34M5 24h26"/>
+      </g>
+    </svg>
+    <div class="brand">
+      <h1 data-t="appName">AC Buying Advisor</h1>
+      <p data-t="tagline">The right AC for your room. Every number with its source.</p>
+    </div>
+    <button type="button" id="installBtn" class="btn small" hidden style="margin-left:auto;padding:6px 12px;font-size:.8rem" data-t="btnInstall">Install</button>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="advisor" aria-selected="true" data-t="tabAdvisor">Advisor</button>
+  <button role="tab" data-tab="compare" aria-selected="false" data-t="tabCompare">Compare</button>
+  <button role="tab" data-tab="star" aria-selected="false" data-t="tabStar">Star check</button>
+  <button role="tab" data-tab="about" aria-selected="false" data-t="tabAbout">About</button>
+</nav>
+
+<main>
+<!-- ADVISOR -->
+<section class="panel" id="p-advisor" role="tabpanel">
+  <h2 data-t="advTitle">Which AC does your room need?</h2>
+  <p class="lead" data-t="advLead">Answer 6 quick questions. You get the size, the star rating that pays back, and the yearly running cost.</p>
+  <form id="advForm" autocomplete="off">
+    <div class="grid">
+      <label class="f"><span data-t="qLen">Room length (ft)</span><input type="number" id="len" min="4" max="60" step="0.5" value="12" inputmode="decimal"></label>
+      <label class="f"><span data-t="qWid">Room width (ft)</span><input type="number" id="wid" min="4" max="60" step="0.5" value="10" inputmode="decimal"></label>
+      <div class="full">
+        <div class="f" style="font-weight:600;font-size:.86rem;margin-bottom:6px" data-t="qFloor">Which floor is the room on?</div>
+        <div class="seg">
+          <label><input type="radio" name="floor" value="mid" checked><span data-t="floorMid">Ground / middle floor</span></label>
+          <label><input type="radio" name="floor" value="top"><span data-t="floorTop">Top floor (roof gets sun)</span></label>
+        </div>
+      </div>
+      <div class="full">
+        <div class="f" style="font-weight:600;font-size:.86rem;margin-bottom:6px" data-t="qSun">How much sun does the room get?</div>
+        <div class="seg">
+          <label><input type="radio" name="sun" value="shade" checked><span data-t="sunShade">Mostly shaded</span></label>
+          <label><input type="radio" name="sun" value="morning"><span data-t="sunMorning">Morning sun (east)</span></label>
+          <label><input type="radio" name="sun" value="afternoon"><span data-t="sunAfternoon">Afternoon sun (west / south)</span></label>
+        </div>
+      </div>
+      <label class="f"><span data-t="qPeople">People usually in the room</span><input type="number" id="people" min="1" max="20" step="1" value="2" inputmode="numeric"></label>
+      <label class="f"><span data-t="qCeil">Ceiling height (ft)</span><input type="number" id="ceil" min="8" max="20" step="0.5" value="10" inputmode="decimal"></label>
+      <div class="full">
+        <label class="check"><input type="checkbox" id="heat"><span data-t="qHeat">Kitchen next door, or many gadgets running (PC, TV, fridge)</span></label>
+        <label class="check"><input type="checkbox" id="glass"><span data-t="qGlass">Large glass windows or a glass wall</span></label>
+      </div>
+      <div class="full">
+        <div class="f" style="font-weight:600;font-size:.86rem;margin-bottom:6px" data-t="qType">AC type</div>
+        <div class="seg">
+          <label><input type="radio" name="type" value="split" checked><span data-t="typeSplit">Split (inverter)</span></label>
+          <label><input type="radio" name="type" value="window"><span data-t="typeWindow">Window</span></label>
+        </div>
+      </div>
+      <label class="f"><span data-t="qHours">Hours of use per day</span><input type="number" id="hours" min="1" max="24" step="0.5" value="8" inputmode="decimal"></label>
+      <label class="f"><span data-t="qMonths">Months of use per year</span><input type="number" id="months" min="1" max="12" step="1" value="8" inputmode="numeric"></label>
+      <label class="f"><span data-t="qRate">Electricity rate (₹ per unit)</span><input type="number" id="rate" min="0" max="30" step="0.05" value="8.40" inputmode="decimal"></label>
+      <label class="f"><span data-t="qDiff">Extra price of 5★ over 3★ (₹, optional)</span><input type="number" id="diff" min="0" max="200000" step="100" placeholder="e.g. 6000" inputmode="numeric"></label>
+    </div>
+    <button class="btn block" type="submit" data-t="btnFind">Find my AC</button>
+  </form>
+  <div id="advOut"></div>
+</section>
+
+<!-- COMPARE -->
+<section class="panel" id="p-compare" role="tabpanel" hidden>
+  <h2 data-t="cmpTitle">Compare up to 3 models</h2>
+  <p class="lead" data-t="cmpLead">Type the numbers from each model's BEE label or public datasheet, or paste the datasheet text and tap Fill. Every number shows where it came from.</p>
+  <div class="row" style="margin-top:0">
+    <button class="btn small ghost" type="button" id="demoBtn" data-t="btnDemo">Try with sample models</button>
+    <button class="btn small ghost" type="button" id="clearBtn" data-t="btnClear">Clear all</button>
+  </div>
+  <div class="models" id="models" style="margin-top:12px"></div>
+  <button class="btn block" type="button" id="cmpBtn" data-t="btnCompare">Compare</button>
+  <div id="cmpOut"></div>
+</section>
+
+<!-- STAR CHECK -->
+<section class="panel" id="p-star" role="tabpanel" hidden>
+  <h2 data-t="starTitle">What is this AC's star rating today?</h2>
+  <p class="lead" data-t="starLead">BEE raised the bar on 1 January 2026, so a 2025 5-star label is about 4-star now. Enter the ISEER from the label to see its rating under each table.</p>
+  <div class="grid">
+    <label class="f"><span data-t="sISEER">ISEER on the label</span><input type="number" id="sIseer" min="1" max="10" step="0.01" value="5.20" inputmode="decimal"></label>
+    <label class="f"><span data-t="qType">AC type</span>
+      <select id="sType"><option value="split" data-t="typeSplit">Split (inverter)</option><option value="window" data-t="typeWindow">Window</option></select>
+    </label>
+  </div>
+  <div class="starbox" id="starOut"></div>
+  <h3 data-t="tblTitle">BEE star tables (ISEER, kWh/kWh)</h3>
+  <div class="cmpwrap"><table id="tblStars"></table></div>
+  <p class="note" data-t="tblNote">Tip: scan the QR code on any BEE label with the official BEE Star Label app to confirm a model's registered figures.</p>
+</section>
+
+<!-- ABOUT -->
+<section class="panel" id="p-about" role="tabpanel" hidden>
+  <h2 data-t="aboutTitle">About this advisor</h2>
+  <div id="aboutBody"></div>
+</section>
+<p class="foot"><span data-t="appName">AC Buying Advisor</span> 1.0 · <span data-t="footPriv">Works offline. Nothing you type leaves your phone.</span></p>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Data: BEE star tables ---------- */
+// Lower ISEER limits for 1,2,3,4,5 star.
+var TABLES = {
+  split: [
+    {id:"t25", from:"Jul 2022", to:"Dec 2025", b:[3.30,3.50,3.80,4.40,5.00]},
+    {id:"t26", from:"Jan 2026", to:"Dec 2027", b:[3.50,3.80,4.30,5.00,5.60]},
+    {id:"t28", from:"Jan 2028", to:"Dec 2029", b:[3.80,4.30,4.70,5.20,5.80]}
+  ],
+  window: [
+    {id:"t25", from:"Jul 2022", to:"Dec 2025", b:[2.70,2.90,3.10,3.30,3.50]},
+    {id:"t26", from:"Jan 2026", to:"Dec 2027", b:[2.90,3.10,3.30,3.50,3.70]},
+    {id:"t28", from:"Jan 2028", to:"Dec 2029", b:[2.90,3.10,3.30,3.50,3.70]}
+  ]
+};
+// Typical ISEER used for estimates = middle of each 2026 band (5-star: lower limit + 0.30).
+var TYPICAL = { split:{3:4.65,4:5.30,5:5.90}, window:{3:3.40,4:3.60,5:4.00} };
+var SIZES = { split:[0.75,1,1.5,2,2.5], window:[0.75,1,1.5,2] };
+var KW_PER_TON = 3.517, BTU_PER_TON = 12000, LABEL_HOURS = 1600;
+// BEE labels imply the AC averages ~57% of rated capacity over the test year (label kWh x ISEER / 1600 h / capacity).
+var LOAD = 0.57;
+
+/* ---------- Text (English / Tamil) ---------- */
+var T = {
+ en:{
+  appName:"AC Buying Advisor", tagline:"The right AC for your room. Every number with its source.",
+  tabAdvisor:"Advisor", tabCompare:"Compare", tabStar:"Star check", tabAbout:"About",
+  advTitle:"Which AC does your room need?",
+  advLead:"Answer 6 quick questions. You get the size, the star rating that pays back, and the yearly running cost.",
+  qLen:"Room length (ft)", qWid:"Room width (ft)", qFloor:"Which floor is the room on?",
+  floorMid:"Ground / middle floor", floorTop:"Top floor (roof gets sun)",
+  qSun:"How much sun does the room get?", sunShade:"Mostly shaded", sunMorning:"Morning sun (east)", sunAfternoon:"Afternoon sun (west / south)",
+  qPeople:"People usually in the room", qCeil:"Ceiling height (ft)",
+  qHeat:"Kitchen next door, or many gadgets running (PC, TV, fridge)", qGlass:"Large glass windows or a glass wall",
+  qType:"AC type", typeSplit:"Split (inverter)", typeWindow:"Window",
+  qHours:"Hours of use per day", qMonths:"Months of use per year", qRate:"Electricity rate (₹ per unit)",
+  qDiff:"Extra price of 5★ over 3★ (₹, optional)", btnFind:"Find my AC",
+  resFor:"Best fit for your room", ton:"ton", tonSplit:"split AC", tonWindow:"window AC",
+  starPick:"Pick", inv:"inverter", starWhy:"Why this star rating",
+  costTitle:"Estimated running cost at your use",
+  colStar:"Star (2026 label)", colIseer:"Typical ISEER", colUnits:"Units / year", colCost:"₹ / year",
+  how:"How I worked it out",
+  hArea:"Room area", hBase:"Base heat load", hCeil:"Ceiling height factor", hFloor:"Top-floor roof", hSun:"Sun", hGlass:"Large glass",
+  hPeople:"Extra people", hHeat:"Kitchen / gadgets", hTotal:"Total cooling needed", hNeed:"In tons", hSize:"Nearest AC size at or above need",
+  hCost:"Running cost = AC capacity (kW) × 0.57 average load ÷ ISEER × hours used × ₹ per unit",
+  hHours:"Hours used per year",
+  edge:"Your room is close to the next size up. If afternoons are very hot or the room is often full, choose {s} ton.",
+  bigRoom:"This is a big cooling load. Ask a technician to survey the room; two smaller ACs may cool it more evenly.",
+  advHeavy:"You run the AC {h} hours a year, more than BEE's 1,600-hour test year. A 5★ model saves the most here.",
+  advMid:"At {h} hours a year, a 4★ or 5★ model is worth it if the extra price is small.",
+  advLight:"At {h} hours a year, a 3★ inverter is the sensible choice; a 5★ takes too long to pay back.",
+  advPay:"5★ saves about ₹{s} a year over 3★, so the extra ₹{d} pays back in about {y} years.",
+  advPayGood:" That is a good deal.", advPayBad:" That is slow; a 3★ or 4★ is better value.",
+  saveLine:"Choosing 5★ over 3★ saves about ₹{s} a year at your use.",
+  estNote:"Estimates. Real bills depend on the set temperature (24–26°C saves the most), insulation and slab rates. Sizing uses a common Indian rule of thumb, not a BEE figure.",
+  btnShare:"Share on WhatsApp", btnToCompare:"Compare real models", btnPrint:"Save as PDF", btnCopy:"Copy result", copied:"Copied", btnInstall:"Install", btnUpdate:"Check for update", upLatest:"You have the latest version.", upNew:"Successfully new version updated", upOffline:"Could not check now. Try again when online.",
+  cmpTitle:"Compare up to 3 models",
+  cmpLead:"Type the numbers from each model's BEE label or public datasheet, or paste the datasheet text and tap Fill. Every number shows where it came from.",
+  btnDemo:"Try with sample models", btnClear:"Clear all", btnCompare:"Compare",
+  mName:"Model name", mType:"Type", mCap:"Rated cooling capacity (W)", mIseer:"ISEER", mKwh:"Annual energy on label (kWh/yr)",
+  mStar:"Stars printed on label", mYear:"Label year", mRef:"Refrigerant", mWar:"Compressor warranty (years)", mPrice:"Price (₹)",
+  mSrc:"Where are these numbers from? (link or 'label photo')", mPaste:"Paste datasheet text here (optional)", btnFill:"Fill from pasted text",
+  filled:"Filled: {f}", nothingFound:"No numbers found in the pasted text.",
+  rCap:"Cooling capacity", rFit:"Fits your room?", rIseer:"ISEER", rKwh:"Label energy", rClaim:"Label says",
+  r26:"Star today (2026 table)", r28:"Star from 2028", rCost:"Running cost / year", rPrice:"Price", r10:"10-year cost (price + running)",
+  rRef:"Refrigerant", rWar:"Compressor warranty",
+  fitOk:"Yes", fitLow:"Too small", fitHigh:"Larger than needed", fitNA:"Run the Advisor first",
+  srcFrom:"Source", calcTag:"CALC", dsTag:"LABEL/DS",
+  wClaim:"{m}: the label shows {c}★ ({y} label), but ISEER {i} is {n}★ under the 2026 table. Older stock is not less efficient than before, but it is not today's {c}★.",
+  wNoSrc:"{m}: add where the numbers came from, so the buyer can check them.",
+  wLow:"{m} gives {c} W, but your room needs about {n} W. It will run at full power and struggle on hot afternoons.",
+  wMissing:"{m}: enter ISEER or the label's kWh per year to work out the running cost.",
+  sumBest:"Cheapest to run: {m} (₹{c} a year at your use).",
+  sumTotal:"Lowest 10-year cost: {m} (₹{c}).",
+  sumDiff:"Running cost gap between best and worst: ₹{d} a year.",
+  needTwo:"Fill at least one model to compare.",
+  starTitle:"What is this AC's star rating today?",
+  starLead:"BEE raised the bar on 1 January 2026, so a 2025 5-star label is about 4-star now. Enter the ISEER from the label to see its rating under each table.",
+  sISEER:"ISEER on the label", tblTitle:"BEE star tables (ISEER, kWh/kWh)",
+  tblNote:"Tip: scan the QR code on any BEE label with the official BEE Star Label app to confirm a model's registered figures.",
+  below:"Below 1★ (not allowed)", tblValid:"Valid", nowLbl:"In force now",
+  aboutTitle:"About this advisor", footPriv:"Works offline. Nothing you type leaves your phone.",
+  sample:"Sample (made-up) model"
+ },
+ ta:{
+  appName:"ஏசி வாங்கும் ஆலோசகர்", tagline:"உங்கள் அறைக்கு சரியான ஏசி. ஒவ்வொரு எண்ணுக்கும் ஆதாரம்.",
+  tabAdvisor:"ஆலோசனை", tabCompare:"ஒப்பிடு", tabStar:"ஸ்டார் சரிபார்", tabAbout:"விவரம்",
+  advTitle:"உங்கள் அறைக்கு எந்த ஏசி தேவை?",
+  advLead:"6 எளிய கேள்விகளுக்கு பதில் சொல்லுங்கள். டன் அளவு, லாபம் தரும் ஸ்டார், ஆண்டு மின் செலவு — அனைத்தும் கிடைக்கும்.",
+  qLen:"அறை நீளம் (அடி)", qWid:"அறை அகலம் (அடி)", qFloor:"அறை எந்த தளத்தில் உள்ளது?",
+  floorMid:"கீழ் / நடு தளம்", floorTop:"மேல் தளம் (கூரையில் வெயில்)",
+  qSun:"அறைக்கு எவ்வளவு வெயில் வரும்?", sunShade:"பெரும்பாலும் நிழல்", sunMorning:"காலை வெயில் (கிழக்கு)", sunAfternoon:"மதிய வெயில் (மேற்கு / தெற்கு)",
+  qPeople:"அறையில் வழக்கமாக இருப்பவர்கள்", qCeil:"கூரை உயரம் (அடி)",
+  qHeat:"அருகில் சமையலறை, அல்லது பல மின் சாதனங்கள் (கணினி, டிவி, ஃப்ரிட்ஜ்)", qGlass:"பெரிய கண்ணாடி ஜன்னல் அல்லது கண்ணாடிச் சுவர்",
+  qType:"ஏசி வகை", typeSplit:"ஸ்பிளிட் (இன்வெர்ட்டர்)", typeWindow:"விண்டோ",
+  qHours:"ஒரு நாளில் பயன்படுத்தும் மணி நேரம்", qMonths:"ஆண்டில் பயன்படுத்தும் மாதங்கள்", qRate:"மின் கட்டணம் (₹ / யூனிட்)",
+  qDiff:"3★ ஐ விட 5★ க்கு கூடுதல் விலை (₹, விருப்பம்)", btnFind:"எனக்கான ஏசியைக் காட்டு",
+  resFor:"உங்கள் அறைக்கு ஏற்றது", ton:"டன்", tonSplit:"ஸ்பிளிட் ஏசி", tonWindow:"விண்டோ ஏசி",
+  starPick:"தேர்வு", inv:"இன்வெர்ட்டர்", starWhy:"ஏன் இந்த ஸ்டார்",
+  costTitle:"உங்கள் பயன்பாட்டில் மதிப்பிடப்பட்ட மின் செலவு",
+  colStar:"ஸ்டார் (2026 லேபிள்)", colIseer:"வழக்கமான ISEER", colUnits:"யூனிட் / ஆண்டு", colCost:"₹ / ஆண்டு",
+  how:"நான் கணக்கிட்ட விதம்",
+  hArea:"அறையின் பரப்பு", hBase:"அடிப்படை வெப்பச் சுமை", hCeil:"கூரை உயரக் காரணி", hFloor:"மேல் தளக் கூரை", hSun:"வெயில்", hGlass:"பெரிய கண்ணாடி",
+  hPeople:"கூடுதல் நபர்கள்", hHeat:"சமையலறை / சாதனங்கள்", hTotal:"தேவையான மொத்த குளிர்ச்சி", hNeed:"டன்னில்", hSize:"தேவைக்கு மேல் உள்ள அருகிலுள்ள ஏசி அளவு",
+  hCost:"மின் செலவு = ஏசி திறன் (kW) × 0.57 சராசரி சுமை ÷ ISEER × பயன்பாட்டு நேரம் × ₹ / யூனிட்",
+  hHours:"ஆண்டு பயன்பாட்டு நேரம்",
+  edge:"உங்கள் அறை அடுத்த அளவுக்கு அருகில் உள்ளது. மதியம் மிகவும் சூடாக இருந்தால் அல்லது அறையில் அதிகம் பேர் இருந்தால் {s} டன் எடுங்கள்.",
+  bigRoom:"இது பெரிய குளிர்ச்சித் தேவை. டெக்னீஷியனை அறையைப் பார்க்கச் சொல்லுங்கள்; இரண்டு சிறிய ஏசிகள் சமமாகக் குளிர்விக்கலாம்.",
+  advHeavy:"நீங்கள் ஆண்டுக்கு {h} மணி நேரம் ஏசி ஓட்டுகிறீர்கள் — BEE சோதனையின் 1,600 மணியை விட அதிகம். இங்கு 5★ அதிகம் சேமிக்கும்.",
+  advMid:"ஆண்டுக்கு {h} மணி நேரத்தில், கூடுதல் விலை குறைவாக இருந்தால் 4★ அல்லது 5★ நல்லது.",
+  advLight:"ஆண்டுக்கு {h} மணி நேரத்தில், 3★ இன்வெர்ட்டரே சரியான தேர்வு; 5★ விலை திரும்ப வர நீண்ட காலம் ஆகும்.",
+  advPay:"3★ ஐ விட 5★ ஆண்டுக்கு சுமார் ₹{s} சேமிக்கும்; கூடுதல் ₹{d} சுமார் {y} ஆண்டுகளில் திரும்ப வரும்.",
+  advPayGood:" இது நல்ல ஒப்பந்தம்.", advPayBad:" இது மெதுவானது; 3★ அல்லது 4★ சிறந்த மதிப்பு.",
+  saveLine:"3★ க்குப் பதில் 5★ எடுத்தால் உங்கள் பயன்பாட்டில் ஆண்டுக்கு சுமார் ₹{s} சேமிப்பு.",
+  estNote:"இவை மதிப்பீடுகள். உண்மையான கட்டணம் வெப்பநிலை அமைப்பு (24–26°C அதிகம் சேமிக்கும்), காப்பு, ஸ்லாப் கட்டணம் ஆகியவற்றைப் பொறுத்தது. டன் அளவு பொதுவான இந்திய நடைமுறை விதி; BEE எண் அல்ல.",
+  btnShare:"வாட்ஸ்அப்பில் பகிர்", btnToCompare:"உண்மையான மாடல்களை ஒப்பிடு", btnPrint:"PDF ஆக சேமி", btnCopy:"முடிவை நகலெடு", copied:"நகலெடுக்கப்பட்டது", btnInstall:"நிறுவு", btnUpdate:"புதுப்பிப்பைச் சரிபார்", upLatest:"உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.", upNew:"புதிய பதிப்பு வெற்றிகரமாக புதுப்பிக்கப்பட்டது", upOffline:"இப்போது சரிபார்க்க முடியவில்லை. இணையம் இருக்கும்போது முயற்சிக்கவும்.",
+  cmpTitle:"3 மாடல்கள் வரை ஒப்பிடுங்கள்",
+  cmpLead:"ஒவ்வொரு மாடலின் BEE லேபிள் அல்லது டேட்டாஷீட்டில் உள்ள எண்களை உள்ளிடுங்கள், அல்லது டேட்டாஷீட் உரையை ஒட்டி 'நிரப்பு' அழுத்துங்கள். ஒவ்வொரு எண்ணும் எங்கிருந்து வந்தது என்பதைக் காட்டும்.",
+  btnDemo:"மாதிரி மாடல்களுடன் முயற்சி", btnClear:"அனைத்தையும் அழி", btnCompare:"ஒப்பிடு",
+  mName:"மாடல் பெயர்", mType:"வகை", mCap:"குளிர்விக்கும் திறன் (W)", mIseer:"ISEER", mKwh:"லேபிளில் ஆண்டு மின்சாரம் (kWh/ஆண்டு)",
+  mStar:"லேபிளில் உள்ள ஸ்டார்", mYear:"லேபிள் ஆண்டு", mRef:"ரெஃப்ரிஜிரண்ட்", mWar:"கம்ப்ரசர் வாரண்டி (ஆண்டுகள்)", mPrice:"விலை (₹)",
+  mSrc:"இந்த எண்கள் எங்கிருந்து? (லிங்க் அல்லது 'லேபிள் படம்')", mPaste:"டேட்டாஷீட் உரையை இங்கே ஒட்டவும் (விருப்பம்)", btnFill:"ஒட்டிய உரையிலிருந்து நிரப்பு",
+  filled:"நிரப்பப்பட்டது: {f}", nothingFound:"ஒட்டிய உரையில் எண்கள் கிடைக்கவில்லை.",
+  rCap:"குளிர்விக்கும் திறன்", rFit:"உங்கள் அறைக்குப் பொருந்துமா?", rIseer:"ISEER", rKwh:"லேபிள் மின்சாரம்", rClaim:"லேபிளில்",
+  r26:"இன்றைய ஸ்டார் (2026 அட்டவணை)", r28:"2028 முதல் ஸ்டார்", rCost:"மின் செலவு / ஆண்டு", rPrice:"விலை", r10:"10 ஆண்டு செலவு (விலை + மின்சாரம்)",
+  rRef:"ரெஃப்ரிஜிரண்ட்", rWar:"கம்ப்ரசர் வாரண்டி",
+  fitOk:"ஆம்", fitLow:"மிகச் சிறியது", fitHigh:"தேவையை விடப் பெரியது", fitNA:"முதலில் ஆலோசனையை இயக்கவும்",
+  srcFrom:"ஆதாரம்", calcTag:"கணக்கு", dsTag:"லேபிள்/DS",
+  wClaim:"{m}: லேபிளில் {c}★ ({y} லேபிள்), ஆனால் ISEER {i} என்பது 2026 அட்டவணையில் {n}★. பழைய ஸ்டாக் திறன் குறைந்தது அல்ல, ஆனால் அது இன்றைய {c}★ அல்ல.",
+  wNoSrc:"{m}: வாங்குபவர் சரிபார்க்க, எண்கள் எங்கிருந்து வந்தன என்று சேர்க்கவும்.",
+  wLow:"{m} {c} W தருகிறது, ஆனால் உங்கள் அறைக்கு சுமார் {n} W தேவை. மதிய வெயிலில் சிரமப்படும்.",
+  wMissing:"{m}: மின் செலவைக் கணக்கிட ISEER அல்லது லேபிளின் ஆண்டு kWh ஐ உள்ளிடவும்.",
+  sumBest:"குறைந்த மின் செலவு: {m} (உங்கள் பயன்பாட்டில் ஆண்டுக்கு ₹{c}).",
+  sumTotal:"குறைந்த 10 ஆண்டு செலவு: {m} (₹{c}).",
+  sumDiff:"சிறந்தது மற்றும் மோசமானதற்கு இடையிலான மின் செலவு வித்தியாசம்: ஆண்டுக்கு ₹{d}.",
+  needTwo:"ஒப்பிட குறைந்தது ஒரு மாடலை நிரப்பவும்.",
+  starTitle:"இந்த ஏசியின் இன்றைய ஸ்டார் என்ன?",
+  starLead:"1 ஜனவரி 2026 முதல் BEE தரத்தை உயர்த்தியது; 2025 இன் 5-ஸ்டார் இப்போது சுமார் 4-ஸ்டார். லேபிளில் உள்ள ISEER ஐ உள்ளிட்டு ஒவ்வொரு அட்டவணையிலும் அதன் ஸ்டாரைப் பாருங்கள்.",
+  sISEER:"லேபிளில் உள்ள ISEER", tblTitle:"BEE ஸ்டார் அட்டவணைகள் (ISEER, kWh/kWh)",
+  tblNote:"குறிப்பு: எந்த BEE லேபிளின் QR குறியீட்டையும் அதிகாரப்பூர்வ BEE Star Label செயலியில் ஸ்கேன் செய்து மாடலின் பதிவு எண்களை உறுதிப்படுத்துங்கள்.",
+  below:"1★ க்குக் கீழ் (அனுமதி இல்லை)", tblValid:"செல்லுபடி", nowLbl:"இப்போது அமலில்",
+  aboutTitle:"இந்த ஆலோசகர் பற்றி", footPriv:"இணையம் இல்லாமலும் வேலை செய்யும். நீங்கள் உள்ளிடுவது உங்கள் போனை விட்டு வெளியே போகாது.",
+  sample:"மாதிரி (கற்பனை) மாடல்"
+ }
+};
+var lang = "en", applying = false;
+var APP_VERSION = "1.0";
+function t(k, v){ var s = (T[lang][k] != null ? T[lang][k] : T.en[k]) || k; if(v){ for(var x in v){ s = s.split("{"+x+"}").join(v[x]); } } return s; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function inr(n){ return Math.round(n).toLocaleString("en-IN"); }
+function num(v){ var n = parseFloat(String(v).replace(/,/g,"")); return isFinite(n) ? n : null; }
+function $(id){ return document.getElementById(id); }
+function radio(name){ var r = document.querySelector('input[name="'+name+'"]:checked'); return r ? r.value : null; }
+
+/* ---------- Storage (light, per device) ---------- */
+var store = {
+  get:function(k){ try{ return JSON.parse(localStorage.getItem("acadv_"+k)); }catch(e){ return null; } },
+  set:function(k,v){ try{ localStorage.setItem("acadv_"+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- Stars ---------- */
+function starOf(iseer, b){ var s = 0; for(var i=0;i<5;i++){ if(iseer >= b[i] - 1e-9) s = i+1; } return s; }
+function starsHtml(n){ if(!n) return '<span style="color:var(--bad);font-weight:700">'+esc(t("below"))+'</span>';
+  var h = '<span class="stars" aria-label="'+n+' star">'; for(var i=1;i<=5;i++) h += i<=n ? "★" : '<span class="off">★</span>'; return h+"</span>"; }
+function tableFor(type, id){ var a = TABLES[type]; for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return a[1]; }
+
+/* ---------- Advisor ---------- */
+var lastNeedW = null;
+function sizing(p){
+  var area = p.len * p.wid;
+  var base = area * 85;
+  var ceilF = Math.max(0.8, p.ceil / 10);
+  var floorF = p.floor === "top" ? 1.15 : 1;
+  var sunF = p.sun === "afternoon" ? 1.10 : (p.sun === "morning" ? 1.05 : 1);
+  var glassF = p.glass ? 1.10 : 1;
+  var extraPeople = Math.max(0, p.people - 2) * 600;
+  var heat = p.heat ? 1500 : 0;
+  var btu = base * ceilF * floorF * sunF * glassF + extraPeople + heat;
+  var tons = btu / BTU_PER_TON;
+  var sizes = SIZES[p.type], pick = null;
+  for(var i=0;i<sizes.length;i++){ if(sizes[i] >= tons * 0.95){ pick = sizes[i]; break; } }
+  var big = pick === null;
+  if(big) pick = sizes[sizes.length-1];
+  var idx = sizes.indexOf(pick), next = sizes[idx+1];
+  var edge = !big && next && (pick - tons) < 0.1;
+  return {area:area, base:base, ceilF:ceilF, floorF:floorF, sunF:sunF, glassF:glassF, extraPeople:extraPeople, heat:heat,
+          btu:btu, tons:tons, pick:pick, big:big, edge:edge, next:next};
+}
+function yearCost(tons, iseer, hoursYear, rate){ var units = tons * KW_PER_TON * LOAD / iseer * hoursYear; return {units:units, cost:units*rate}; }
+
+function readAdv(){
+  return { len:num($("len").value)||0, wid:num($("wid").value)||0, floor:radio("floor"), sun:radio("sun"),
+    people:num($("people").value)||1, ceil:num($("ceil").value)||10, heat:$("heat").checked, glass:$("glass").checked,
+    type:radio("type"), hours:num($("hours").value)||0, months:num($("months").value)||0, rate:num($("rate").value)||0,
+    diff:num($("diff").value) };
+}
+function writeAdv(p){
+  if(!p) return;
+  ["len","wid","people","ceil","hours","months","rate"].forEach(function(k){ if(p[k]!=null) $(k).value = p[k]; });
+  if(p.diff!=null) $("diff").value = p.diff;
+  $("heat").checked = !!p.heat; $("glass").checked = !!p.glass;
+  ["floor","sun","type"].forEach(function(n){ var el = document.querySelector('input[name="'+n+'"][value="'+p[n]+'"]'); if(el) el.checked = true; });
+}
+
+var lastAdvText = "";
+function runAdvisor(){
+  var p = readAdv(); store.set("adv", p);
+  if(p.len <= 0 || p.wid <= 0){ $("advOut").innerHTML = '<div class="warn bad">Enter the room length and width.</div>'; return; }
+  var s = sizing(p);
+  lastNeedW = Math.round(s.btu / 3.412);
+  store.set("needW", lastNeedW);
+  var hoursYear = p.hours * 30 * p.months;
+  var rows = [3,4,5].map(function(st){ var ise = TYPICAL[p.type][st]; var c = yearCost(s.pick, ise, hoursYear, p.rate); return {st:st, ise:ise, units:c.units, cost:c.cost}; });
+  var save = rows[0].cost - rows[2].cost;
+  var pick, why;
+  if(p.diff && p.diff > 0 && save > 0){
+    var yrs = p.diff / save;
+    pick = yrs <= 5 ? 5 : (yrs <= 8 ? 4 : 3);
+    why = t("advPay",{s:inr(save), d:inr(p.diff), y:yrs.toFixed(1)}) + (yrs <= 5 ? t("advPayGood") : t("advPayBad"));
+  } else if(hoursYear >= LABEL_HOURS){ pick = 5; why = t("advHeavy",{h:inr(hoursYear)}); }
+  else if(hoursYear >= 900){ pick = 4; why = t("advMid",{h:inr(hoursYear)}); }
+  else { pick = 3; why = t("advLight",{h:inr(hoursYear)}); }
+
+  var typeName = p.type === "split" ? t("tonSplit") : t("tonWindow");
+  var sunTxt = {shade:t("sunShade"), morning:t("sunMorning"), afternoon:t("sunAfternoon")}[p.sun];
+  var h = '';
+  h += '<div class="result" aria-live="polite"><div class="hero"><div style="font-size:.85rem;color:var(--muted);font-weight:600">'+esc(t("resFor"))+'</div>';
+  h += '<div class="big">'+s.pick+' '+esc(t("ton"))+' '+esc(typeName)+'</div>';
+  h += '<span class="pill">'+esc(t("starPick"))+': '+pick+'★ '+(p.type==="split"?t("inv"):"")+'</span></div><div class="body">';
+  if(s.big) h += '<div class="warn bad">'+esc(t("bigRoom"))+'</div>';
+  else if(s.edge) h += '<div class="warn">'+esc(t("edge",{s:s.next}))+'</div>';
+  h += '<p style="margin:4px 0 0"><b>'+esc(t("starWhy"))+':</b> '+esc(why)+'</p>';
+  h += '<h3>'+esc(t("costTitle"))+'</h3><table><thead><tr><th>'+esc(t("colStar"))+'</th><th class="num">'+esc(t("colIseer"))+'</th><th class="num">'+esc(t("colUnits"))+'</th><th class="num">'+esc(t("colCost"))+'</th></tr></thead><tbody>';
+  rows.forEach(function(r){ h += '<tr'+(r.st===pick?' class="pick"':'')+'><td>'+r.st+'★</td><td class="num">'+r.ise.toFixed(2)+'</td><td class="num">'+inr(r.units)+'</td><td class="num">₹'+inr(r.cost)+'</td></tr>'; });
+  h += '</tbody></table><p class="note">'+esc(t("saveLine",{s:inr(save)}))+'</p>';
+  h += '<details><summary>'+esc(t("how"))+'</summary><ol class="how">';
+  h += '<li>'+esc(t("hArea"))+': '+p.len+' × '+p.wid+' = <b>'+inr(s.area)+' sq ft</b></li>';
+  h += '<li>'+esc(t("hBase"))+': '+inr(s.area)+' × 85 BTU/h = '+inr(s.base)+' BTU/h</li>';
+  if(s.ceilF !== 1) h += '<li>'+esc(t("hCeil"))+': × '+s.ceilF.toFixed(2)+'</li>';
+  if(s.floorF !== 1) h += '<li>'+esc(t("hFloor"))+': × 1.15</li>';
+  if(s.sunF !== 1) h += '<li>'+esc(t("hSun"))+' ('+esc(sunTxt)+'): × '+s.sunF.toFixed(2)+'</li>';
+  if(s.glassF !== 1) h += '<li>'+esc(t("hGlass"))+': × 1.10</li>';
+  if(s.extraPeople) h += '<li>'+esc(t("hPeople"))+': + '+inr(s.extraPeople)+' BTU/h</li>';
+  if(s.heat) h += '<li>'+esc(t("hHeat"))+': + 1,500 BTU/h</li>';
+  h += '<li>'+esc(t("hTotal"))+': <b>'+inr(s.btu)+' BTU/h</b> ≈ '+inr(lastNeedW)+' W</li>';
+  h += '<li>'+esc(t("hNeed"))+': '+inr(s.btu)+' ÷ 12,000 = <b>'+s.tons.toFixed(2)+' '+esc(t("ton"))+'</b></li>';
+  h += '<li>'+esc(t("hSize"))+': <b>'+s.pick+' '+esc(t("ton"))+'</b></li>';
+  h += '<li>'+esc(t("hHours"))+': '+p.hours+' × 30 × '+p.months+' = '+inr(hoursYear)+' h</li>';
+  h += '<li>'+esc(t("hCost"))+' ('+s.pick+' × 3.517 kW)</li></ol></details>';
+  h += '<p class="note">'+esc(t("estNote"))+'</p>';
+  h += '<div class="row"><a class="btn small wa" id="shareAdv" target="_blank" rel="noopener noreferrer" href="#">'+esc(t("btnShare"))+'</a><button class="btn small ghost" type="button" id="goCmp">'+esc(t("btnToCompare"))+'</button><button class="btn small ghost" type="button" id="printAdv">'+esc(t("btnCopy"))+'</button></div>';
+  h += '</div></div>';
+  $("advOut").innerHTML = h;
+  lastAdvText = t("appName")+"\n"+t("resFor")+": "+s.pick+" "+t("ton")+" "+typeName+", "+pick+"★\n"+
+    rows.map(function(r){ return r.st+"★: ₹"+inr(r.cost)+" / yr"; }).join("\n")+"\n"+why;
+  var ao = $("advOut").firstChild; if(ao && ao.scrollIntoView && !applying) ao.scrollIntoView({behavior:"smooth", block:"start"});
+  $("shareAdv").href = "https://wa.me/?text="+encodeURIComponent(lastAdvText);
+  $("goCmp").onclick = function(){ showTab("compare"); };
+  $("printAdv").onclick = function(){ copyText(lastAdvText, this); };
+}
+
+function copyText(txt, btn){
+  function done(){ var o = btn.textContent; btn.textContent = t("copied"); setTimeout(function(){ btn.textContent = o; }, 1500); }
+  try{ navigator.clipboard.writeText(txt).then(done, function(){}); }catch(e){}
+}
+/* ---------- Comparer ---------- */
+var FIELDS = [
+  {k:"name", type:"text", lab:"mName"},
+  {k:"type", type:"select", lab:"mType"},
+  {k:"cap", type:"number", lab:"mCap", step:"1"},
+  {k:"iseer", type:"number", lab:"mIseer", step:"0.01"},
+  {k:"kwh", type:"number", lab:"mKwh", step:"0.1"},
+  {k:"star", type:"number", lab:"mStar", step:"1"},
+  {k:"year", type:"number", lab:"mYear", step:"1"},
+  {k:"ref", type:"text", lab:"mRef"},
+  {k:"war", type:"number", lab:"mWar", step:"1"},
+  {k:"price", type:"number", lab:"mPrice", step:"1"},
+  {k:"src", type:"text", lab:"mSrc"}
+];
+var models = store.get("models") || [{},{},{}];
+var openAll = false;
+function renderModels(){
+  var box = $("models"); box.innerHTML = "";
+  models.forEach(function(m, i){
+    var d = document.createElement("div"); d.className = "model";
+    var filled = m.cap || m.iseer || m.kwh;
+    var h = '<details'+(filled && !openAll ? '' : ' open')+'><summary><span class="dot" style="width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem">'+(i+1)+'</span><b class="mname">'+esc(m.name || ("Model "+(i+1)))+'</b><span class="chev">'+(filled? esc((m.iseer?"ISEER "+m.iseer:"")+(m.cap?" · "+m.cap+" W":"")) : "")+' ▾</span></summary><div class="mgrid">';
+    FIELDS.forEach(function(f){
+      var id = "m"+i+"_"+f.k;
+      h += '<label class="f'+((f.k==="name"||f.k==="src")?' full':'')+'"><span>'+esc(t(f.lab))+'</span>';
+      if(f.type === "select") h += '<select id="'+id+'"><option value="split">'+esc(t("typeSplit"))+'</option><option value="window">'+esc(t("typeWindow"))+'</option></select>';
+      else h += '<input id="'+id+'" type="'+f.type+'"'+(f.step?' step="'+f.step+'" inputmode="decimal"':'')+'>';
+      h += '</label>';
+    });
+    h += '</div><details><summary style="font-size:.85rem">'+esc(t("mPaste"))+'</summary><textarea id="m'+i+'_paste" aria-label="'+esc(t("mPaste"))+'"></textarea><button class="btn small ghost" type="button" data-fill="'+i+'" style="margin-top:6px">'+esc(t("btnFill"))+'</button><div class="note" id="m'+i+'_fillmsg"></div></details></details>';
+    d.innerHTML = h; box.appendChild(d);
+    FIELDS.forEach(function(f){ var el = $("m"+i+"_"+f.k); if(m[f.k] != null) el.value = m[f.k]; else if(f.k==="type") el.value = "split";
+      el.addEventListener("input", function(){ models[i][f.k] = el.value; if(f.k==="name"){ d.querySelector(".mname").textContent = el.value || ("Model "+(i+1)); } store.set("models", models); }); });
+  });
+  box.querySelectorAll("[data-fill]").forEach(function(b){ b.onclick = function(){ fillFromText(+b.getAttribute("data-fill")); }; });
+}
+function fillFromText(i){
+  var txt = $("m"+i+"_paste").value || "", got = [];
+  function grab(re, key, label){ var m = txt.match(re); if(m){ models[i][key] = m[1].replace(/,/g,""); got.push(label); } }
+  grab(/ISEER[^0-9]{0,25}([0-9]+(?:\.[0-9]+)?)/i, "iseer", "ISEER");
+  grab(/(?:rated\s*)?cooling\s*capacity[^0-9]{0,40}([0-9][0-9,]{2,6})\s*W\b/i, "cap", "capacity");
+  if(!models[i].cap) grab(/\b([0-9][0-9,]{3,5})\s*W(?:att)?s?\b/i, "cap", "capacity");
+  grab(/([0-9][0-9,]{2,5}(?:\.[0-9]+)?)\s*kWh\s*(?:\/|per)\s*(?:year|yr|annum)/i, "kwh", "kWh/yr");
+  if(!models[i].kwh) grab(/annual\s*energy\s*consumption[^0-9]{0,30}([0-9][0-9,]{2,5}(?:\.[0-9]+)?)/i, "kwh", "kWh/yr");
+  grab(/\b([1-5])\s*(?:-|\s)?\s*(?:star|★)/i, "star", "stars");
+  grab(/(?:label|year|valid)[^0-9]{0,20}(20[1-3][0-9])/i, "year", "label year");
+  if(!models[i].year) grab(/(20[1-3][0-9])\s*(?:label|star\s*label|BEE)/i, "year", "label year");
+  grab(/\b(R-?\s?(?:32|410A|22|290|454B))\b/i, "ref", "refrigerant");
+  if(/window/i.test(txt)){ models[i].type = "window"; got.push("type"); }
+  if(got.length && !models[i].src) models[i].src = "Pasted datasheet text";
+  store.set("models", models); openAll = true; renderModels(); openAll = false;
+  $("m"+i+"_fillmsg").textContent = got.length ? t("filled",{f:got.join(", ")}) : t("nothingFound");
+  var det = $("m"+i+"_paste").closest("details"); if(det) det.open = true;
+}
+function useHours(){ var p = store.get("adv") || readAdv(); return {hy:(p.hours||8)*30*(p.months||8), rate:p.rate||8.4}; }
+function runCompare(){
+  var u = useHours(), needW = lastNeedW || store.get("needW");
+  var list = models.map(function(m, i){
+    var cap = num(m.cap), ise = num(m.iseer), kwh = num(m.kwh), type = m.type || "split";
+    if(cap==null && ise==null && kwh==null && !m.name) return null;
+    var name = m.name || ("Model "+(i+1));
+    var cost = null, costHow = "";
+    if(kwh){ cost = kwh / LABEL_HOURS * u.hy * u.rate; costHow = "label kWh ÷ 1,600 h × "+inr(u.hy)+" h × ₹"+u.rate; }
+    else if(cap && ise){ cost = cap/1000*LOAD/ise * u.hy * u.rate; costHow = "capacity kW × 0.57 ÷ ISEER × "+inr(u.hy)+" h × ₹"+u.rate; }
+    var s26 = ise ? starOf(ise, tableFor(type,"t26").b) : null;
+    var s28 = ise ? starOf(ise, tableFor(type,"t28").b) : null;
+    var price = num(m.price);
+    return {i:i, name:name, type:type, cap:cap, ise:ise, kwh:kwh, claim:num(m.star), year:num(m.year), ref:m.ref, war:num(m.war), price:price, src:m.src,
+            cost:cost, costHow:costHow, s26:s26, s28:s28, tot: (price!=null && cost!=null) ? price + 10*cost : null};
+  }).filter(Boolean);
+  if(!list.length){ $("cmpOut").innerHTML = '<div class="warn">'+esc(t("needTwo"))+'</div>'; return; }
+  function bestIdx(key, low){ var b = null; list.forEach(function(x){ if(x[key]!=null && (b===null || (low ? x[key] < b[key] : x[key] > b[key]))) b = x; }); return b && list.filter(function(x){return x[key]!=null;}).length > 1 ? b.i : -1; }
+  var best = {ise:bestIdx("ise",false), cost:bestIdx("cost",true), price:bestIdx("price",true), tot:bestIdx("tot",true), kwh:bestIdx("kwh",true), war:bestIdx("war",false)};
+  function srcLine(x){ if(!x.src) return ''; var s = x.src.trim(); var link = /^https?:\/\//i.test(s) ? '<a href="'+esc(s)+'" target="_blank" rel="noopener noreferrer">'+esc(s.replace(/^https?:\/\//,"").slice(0,40))+'</a>' : esc(s); return '<span class="src">'+esc(t("srcFrom"))+': '+link+'</span>'; }
+  function ds(x, val){ return val==null ? '<span style="color:var(--muted)">–</span>' : val + '<span class="tag ds">'+esc(t("dsTag"))+'</span>' + srcLine(x); }
+  function calc(val, how){ return val==null ? '<span style="color:var(--muted)">–</span>' : val + '<span class="tag calc">'+esc(t("calcTag"))+'</span>' + (how?'<span class="src">'+esc(how)+'</span>':''); }
+  var rowsDef = [
+    {lab:"rCap", key:null, f:function(x){ return ds(x, x.cap!=null ? inr(x.cap)+" W" : null); }},
+    {lab:"rFit", key:null, f:function(x){ if(!needW || !x.cap) return calc(null); var r = x.cap/needW; var v = r < 0.92 ? '<b style="color:var(--bad)">'+esc(t("fitLow"))+'</b>' : (r > 1.45 ? esc(t("fitHigh")) : '<b style="color:var(--good)">'+esc(t("fitOk"))+'</b>'); return calc(v, "need ≈ "+inr(needW)+" W"); }},
+    {lab:"rIseer", key:"ise", f:function(x){ return ds(x, x.ise!=null ? x.ise.toFixed(2) : null); }},
+    {lab:"rKwh", key:"kwh", f:function(x){ return ds(x, x.kwh!=null ? inr(x.kwh)+" kWh/yr" : null); }},
+    {lab:"rClaim", key:null, f:function(x){ return ds(x, x.claim ? starsHtml(x.claim)+(x.year?' <span class="src">('+x.year+')</span>':'') : null); }},
+    {lab:"r26", key:null, f:function(x){ return calc(x.s26!=null ? starsHtml(x.s26) : null, x.ise!=null?"ISEER "+x.ise.toFixed(2)+" · BEE 2026":""); }},
+    {lab:"r28", key:null, f:function(x){ return calc(x.s28!=null ? starsHtml(x.s28) : null, x.ise!=null?"BEE table for 2028–29":""); }},
+    {lab:"rCost", key:"cost", f:function(x){ return calc(x.cost!=null ? "₹"+inr(x.cost) : null, x.costHow); }},
+    {lab:"rPrice", key:"price", f:function(x){ return ds(x, x.price!=null ? "₹"+inr(x.price) : null); }},
+    {lab:"r10", key:"tot", f:function(x){ return calc(x.tot!=null ? "₹"+inr(x.tot) : null, x.tot!=null?"price + 10 × running cost":""); }},
+    {lab:"rWar", key:"war", f:function(x){ return ds(x, x.war!=null ? x.war+" yrs" : null); }},
+    {lab:"rRef", key:null, f:function(x){ return ds(x, x.ref ? esc(x.ref) : null); }}
+  ];
+  var h = '<div class="cmpwrap"><table class="cmp"><thead><tr><th></th>';
+  list.forEach(function(x){ h += '<th>'+esc(x.name)+'</th>'; });
+  h += '</tr></thead><tbody>';
+  rowsDef.forEach(function(r){
+    h += '<tr><td>'+esc(t(r.lab))+'</td>';
+    list.forEach(function(x){ var isBest = r.key && best[r.key] === x.i; h += '<td'+(isBest?' class="best"':'')+'>'+r.f(x)+'</td>'; });
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  // warnings
+  var w = [];
+  list.forEach(function(x){
+    if(x.claim && x.s26 && x.claim > x.s26 && (!x.year || x.year < 2026)) w.push('<div class="warn">'+esc(t("wClaim",{m:x.name, c:x.claim, y:x.year||"pre-2026", i:x.ise.toFixed(2), n:x.s26}))+'</div>');
+    if(!x.src) w.push('<div class="warn">'+esc(t("wNoSrc",{m:x.name}))+'</div>');
+    if(needW && x.cap && x.cap/needW < 0.92) w.push('<div class="warn bad">'+esc(t("wLow",{m:x.name, c:inr(x.cap), n:inr(needW)}))+'</div>');
+    if(x.cost==null) w.push('<div class="warn">'+esc(t("wMissing",{m:x.name}))+'</div>');
+  });
+  // summary
+  var costs = list.filter(function(x){return x.cost!=null;});
+  var sum = [];
+  if(costs.length){
+    var lo = costs.reduce(function(a,b){return a.cost<=b.cost?a:b;}), hi = costs.reduce(function(a,b){return a.cost>=b.cost?a:b;});
+    sum.push(t("sumBest",{m:lo.name, c:inr(lo.cost)}));
+    if(costs.length > 1) sum.push(t("sumDiff",{d:inr(hi.cost-lo.cost)}));
+  }
+  var tots = list.filter(function(x){return x.tot!=null;});
+  if(tots.length > 1){ var tl = tots.reduce(function(a,b){return a.tot<=b.tot?a:b;}); sum.push(t("sumTotal",{m:tl.name, c:inr(tl.tot)})); }
+  if(sum.length) h = '<div class="sum">'+sum.map(esc).join("<br>")+'</div>' + h;
+  h += w.join("");
+  h += '<p class="note">'+esc(t("estNote"))+' '+ '('+inr(u.hy)+' h/yr × ₹'+u.rate+')</p>';
+  h += '<div class="row"><a class="btn small wa" id="shareCmp" target="_blank" rel="noopener noreferrer" href="#">'+esc(t("btnShare"))+'</a><button class="btn small ghost" type="button" id="printCmp">'+esc(t("btnCopy"))+'</button></div>';
+  $("cmpOut").innerHTML = h;
+  var txt = t("appName")+" – "+t("tabCompare")+"\n"+list.map(function(x){ return x.name+": "+(x.ise?("ISEER "+x.ise.toFixed(2)+", "):"")+(x.s26?(x.s26+"★ (2026), "):"")+(x.cost!=null?("₹"+inr(x.cost)+"/yr"):""); }).join("\n")+(sum.length?"\n"+sum.join("\n"):"");
+  $("shareCmp").href = "https://wa.me/?text="+encodeURIComponent(txt);
+  $("printCmp").onclick = function(){ copyText(txt, this); };
+}
+function demo(){
+  models = [
+    {name:"Sample A 1.5T", type:"split", cap:"5000", iseer:"5.20", kwh:"870", star:"5", year:"2025", ref:"R32", war:"10", price:"42000", src:t("sample")},
+    {name:"Sample B 1.5T", type:"split", cap:"5100", iseer:"5.75", kwh:"795", star:"5", year:"2026", ref:"R32", war:"10", price:"47500", src:t("sample")},
+    {name:"Sample C 1.5T", type:"split", cap:"4700", iseer:"4.60", kwh:"1020", star:"3", year:"2026", ref:"R32", war:"5", price:"36000", src:t("sample")}
+  ];
+  store.set("models", models); renderModels(); runCompare();
+  var o = $("cmpOut"); if(o.scrollIntoView) o.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- Star check ---------- */
+function runStar(){
+  var ise = num($("sIseer").value), type = $("sType").value, a = TABLES[type], h = "";
+  a.forEach(function(tb){
+    var now = tb.id === "t26";
+    h += '<div'+(now?' class="now"':'')+'><b>'+tb.from+' – '+tb.to+(now?' · '+esc(t("nowLbl")):'')+'</b>'+(ise ? starsHtml(starOf(ise, tb.b)) : "–")+'</div>';
+  });
+  $("starOut").innerHTML = h;
+  var th = '<thead><tr><th>Star</th>'+a.map(function(tb){ return '<th>'+tb.from+'–'+tb.to+'</th>'; }).join("")+'</tr></thead><tbody>';
+  for(var s=1;s<=5;s++){
+    th += '<tr><td>'+s+'★</td>'+a.map(function(tb){ var lo = tb.b[s-1], hi = s<5 ? (tb.b[s]-0.01).toFixed(2) : "+"; return '<td'+(tb.id==="t26"?' style="background:var(--sun2)"':'')+'>'+lo.toFixed(2)+(s<5?' – '+hi:' & above')+'</td>'; }).join("")+'</tr>';
+  }
+  $("tblStars").innerHTML = th + '</tbody>';
+}
+
+/* ---------- About ---------- */
+function renderAbout(){
+  var en = lang === "en";
+  var h = '';
+  h += '<p>'+(en ? 'A free, brand-neutral helper for first-time AC buyers. It suggests the size, the star rating that pays back at your use, and compares real models using only public figures: the BEE label and each maker’s published datasheet.' :
+    'முதல் முறை ஏசி வாங்குபவர்களுக்கான இலவச, எந்த பிராண்டையும் சாராத உதவியாளர். உங்கள் பயன்பாட்டுக்கு ஏற்ற டன் அளவு, லாபம் தரும் ஸ்டார் ஆகியவற்றைப் பரிந்துரைத்து, BEE லேபிள் மற்றும் நிறுவனங்களின் வெளியிடப்பட்ட டேட்டாஷீட் எண்களை மட்டும் கொண்டு மாடல்களை ஒப்பிடுகிறது.')+'</p>';
+  h += '<h3>'+(en?'Privacy':'தனியுரிமை')+'</h3><p>'+(en?'Everything is worked out on your phone. No sign-up, no tracking, no ads. Your answers are kept only on this device. Nothing is sent anywhere unless you tap Share.':'அனைத்தும் உங்கள் போனிலேயே கணக்கிடப்படுகிறது. பதிவு இல்லை, கண்காணிப்பு இல்லை, விளம்பரம் இல்லை. நீங்கள் பகிர் அழுத்தினால் மட்டுமே வெளியே செல்லும்.')+'</p>';
+  h += '<h3>'+(en?'Where the numbers come from':'எண்களின் ஆதாரம்')+'</h3><ul class="how">';
+  h += '<li>'+(en?'Star tables for 2028–29 and the end date of the 2026 table (31 Dec 2027): ':'2028–29 அட்டவணை மற்றும் 2026 அட்டவணை முடிவு தேதி: ')+'<a href="https://egazette.gov.in/WriteReadData/2025/265874.pdf" target="_blank" rel="noopener noreferrer">Ministry of Power, S.O. 3984(E), 28 Aug 2025</a></li>';
+  h += '<li>'+(en?'Star tables for 2026 and 2022–25 (split and window): ':'2026 மற்றும் 2022–25 அட்டவணைகள்: ')+'BEE S.O. 2794(E), 2024, as listed by <a href="https://vsctimes.com/?p=201" target="_blank" rel="noopener noreferrer">VSC Times</a>; 1★ minimums (3.5 split, 2.9 window) match <a href="https://www.iea.org/policies/28309" target="_blank" rel="noopener noreferrer">IEA</a></li>';
+  h += '<li>'+(en?'Label test year of 1,600 cooling hours: ':'1,600 மணி நேர சோதனை ஆண்டு: ')+'<a href="https://beeindia.gov.in/sites/default/files/Schedule_24_LCAC.pdf" target="_blank" rel="noopener noreferrer">BEE Schedule 24</a></li>';
+  h += '<li>'+(en?'Default ₹8.40 per unit: the Tamil Nadu home slab above 500 units per 2 months, which most AC homes cross in summer (':'இயல்பு ₹8.40/யூனிட்: 2 மாதங்களில் 500 யூனிட்டுக்கு மேல் உள்ள தமிழ்நாடு வீட்டு ஸ்லாப் (')+'<a href="https://www.dtnext.in/amp/story/news/tamilnadu/electricity-tariff-hike-domestic-users-to-pay-10-to-55-paise-more-per-unit-795226" target="_blank" rel="noopener noreferrer">DT Next</a>'+(en?'). Change it to your own rate.':'). உங்கள் கட்டணத்துக்கு மாற்றவும்.')+'</li>';
+  h += '<li>'+(en?'Check any model’s registered label with the official ':'எந்த மாடலின் பதிவு லேபிளையும் அதிகாரப்பூர்வ ')+'<a href="https://play.google.com/store/apps/details?id=com.beestarlabel&hl=en" target="_blank" rel="noopener noreferrer">BEE Star Label app</a>'+(en?' (scan the QR on the label).':' செயலியில் சரிபார்க்கவும் (லேபிளின் QR ஐ ஸ்கேன் செய்யவும்).')+'</li></ul>';
+  h += '<h3>'+(en?'Method':'கணக்கு முறை')+'</h3><p class="note" style="font-size:.88rem">'+(en?'Size: area × 85 BTU/h per sq ft at a 10 ft ceiling, then +15% top floor, +5–10% sun, +10% large glass, +600 BTU/h per person beyond two, +1,500 BTU/h for kitchen or many gadgets; 12,000 BTU/h = 1 ton. This is a common Indian rule of thumb, not a BEE figure. Running cost: capacity (kW) × 0.57 ÷ ISEER × hours × rate (0.57 = average load implied by BEE label figures), or the label’s kWh ÷ 1,600 h × your hours when the label is known.':'அளவு: பரப்பு × சதுர அடிக்கு 85 BTU/h (10 அடி கூரை), பின் மேல் தளம் +15%, வெயில் +5–10%, பெரிய கண்ணாடி +10%, இருவருக்கு மேல் ஒவ்வொருவருக்கும் +600 BTU/h, சமையலறை/சாதனங்கள் +1,500 BTU/h; 12,000 BTU/h = 1 டன். இது பொதுவான இந்திய நடைமுறை விதி, BEE எண் அல்ல.')+'</p>';
+  h += '<h3>'+esc(t("btnUpdate"))+'</h3><p class="note" style="font-size:.88rem">'+esc(t("appName"))+' '+APP_VERSION+'</p><button class="btn small ghost" type="button" id="updBtn">'+esc(t("btnUpdate"))+'</button> <span class="note" id="updMsg"></span>';
+  $("aboutBody").innerHTML = h;
+  $("updBtn").onclick = checkUpdate;
+}
+
+/* ---------- Language + tabs ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
+  document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-lang")===lang ? "true" : "false"); });
+  document.title = t("appName");
+  renderModels(); renderAbout(); runStar();
+  applying = true; if($("advOut").innerHTML) runAdvisor(); applying = false;
+  if($("cmpOut").innerHTML) runCompare();
+}
+function showTab(id){
+  document.querySelectorAll("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab")===id ? "true" : "false"); });
+  document.querySelectorAll("section.panel").forEach(function(s){ s.hidden = s.id !== "p-"+id; });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("nav.tabs button").forEach(function(b){ b.onclick = function(){ showTab(b.getAttribute("data-tab")); }; });
+document.querySelectorAll(".lang button").forEach(function(b){ b.onclick = function(){ lang = b.getAttribute("data-lang"); store.set("lang", lang); applyLang(); }; });
+$("advForm").addEventListener("submit", function(e){ e.preventDefault(); runAdvisor(); });
+$("cmpBtn").onclick = function(){ runCompare(); var o = $("cmpOut"); if(o.scrollIntoView) o.scrollIntoView({behavior:"smooth", block:"start"}); };
+$("demoBtn").onclick = demo;
+$("clearBtn").onclick = function(){ models = [{},{},{}]; store.set("models", models); renderModels(); $("cmpOut").innerHTML = ""; };
+$("sIseer").addEventListener("input", runStar); $("sType").addEventListener("change", runStar);
+
+/* ---------- Install + offline + update ---------- */
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt = e; $("installBtn").hidden = false; });
+$("installBtn").onclick = function(){ if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt = null; $("installBtn").hidden = true; }); };
+var swReg = null;
+try{
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+    navigator.serviceWorker.register("sw.js").then(function(r){ swReg = r; }).catch(function(){});
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(store.get("updating")){ store.set("updating", false); store.set("justUpdated", true); location.reload(); }
+    });
+  }
+}catch(e){}
+function checkUpdate(){
+  var msg = $("updMsg");
+  if(!swReg || navigator.onLine === false){ msg.textContent = t("upOffline"); return; }
+  swReg.update().then(function(){
+    var w = swReg.installing || swReg.waiting;
+    if(w){ store.set("updating", true); msg.textContent = "…"; if(swReg.waiting) swReg.waiting.postMessage("skip"); else w.addEventListener("statechange", function(){ if(w.state === "installed") w.postMessage("skip"); }); }
+    else msg.textContent = t("upLatest");
+  }).catch(function(){ msg.textContent = t("upOffline"); });
+}
+writeAdv(store.get("adv"));
+lang = store.get("lang") || "en";
+applyLang();
+if(store.get("justUpdated")){ store.set("justUpdated", false); var b = document.createElement("div"); b.className = "warn ok"; b.style.cssText = "position:fixed;left:12px;right:12px;bottom:16px;z-index:9;text-align:center;font-weight:700"; b.textContent = t("upNew")+" · "+APP_VERSION; document.body.appendChild(b); setTimeout(function(){ b.remove(); }, 4000); }
+})();
+</script>
+</body>
+</html>

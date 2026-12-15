@@ -1,0 +1,17 @@
+{
+  "id": "/AC-Buying-Advisor/?app=ac-buying-advisor",
+  "name": "AC Buying Advisor",
+  "short_name": "AC Advisor",
+  "description": "The right AC for your room. Size, star rating and running cost, with a source for every number. English and Tamil.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f8fa",
+  "theme_color": "#0b3a4a",
+  "lang": "en",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
